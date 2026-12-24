@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "relaymemo"
+version = "0.6.0"
+description = "Local, zero-dependency shared memory, evidence-aware handoffs, MCP server & web UI for coding agents"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+authors = [{name = "yusj"}]
+keywords = ["ai", "agent", "mcp", "handoff", "cli", "claude-code", "codex", "cursor", "sqlite"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Version Control :: Git",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/simpson007/relaymemo"
+Repository = "https://github.com/simpson007/relaymemo"
+Issues = "https://github.com/simpson007/relaymemo/issues"
+
+[project.scripts]
+relaymemo = "relaymemo.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
