@@ -22,6 +22,18 @@ _XML_NOISE_RE = re.compile(
     r"^\s*(?:<environment_context>|<user_instructions>|<instructions>|<system-reminder>|<turn_aborted>|# AGENTS\.md instructions)",
     re.IGNORECASE,
 )
+_CODEX_REQUEST_MARKER = "## My request for Codex:"
+_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+
+
+def _human_title(text: str, fallback: str) -> str:
+    cleaned = _MD_LINK_RE.sub(r"\1", text)
+    for line in cleaned.splitlines():
+        s = line.strip()
+        if not s or s.startswith("# Files mentioned") or s.startswith("## "):
+            continue
+        return _clip(s, 72)
+    return fallback
 
 
 def redact(text: str) -> str:
@@ -48,7 +60,12 @@ def _clean_user_text(raw: str) -> str:
     text = raw.replace("\r\n", "\n").strip()
     if not text or _XML_NOISE_RE.match(text):
         return ""
-    # Strip embedded <environment_context>...</environment_context> blocks if any
+    if _CODEX_REQUEST_MARKER in text:
+        text = text.split(_CODEX_REQUEST_MARKER, 1)[1].strip()
+    elif text.startswith("# Files mentioned by the user:"):
+        # Drop auto-injected file list header if no explicit request marker follows
+        lines = [ln for ln in text.splitlines() if not ln.strip().startswith(("# Files mentioned", "- ", "* ", "/"))]
+        text = "\n".join(lines).strip()
     text = re.sub(r"<environment_context>.*?</environment_context>", "", text, flags=re.DOTALL).strip()
     text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text, flags=re.DOTALL).strip()
     if not text:
@@ -158,7 +175,7 @@ def _parse_codex_session(path: Path) -> dict[str, Any] | None:
         "cwd": cwd,
         "branch": branch,
         "updated_at": _iso_from_mtime(path),
-        "title": _clip(user_msgs[-1].splitlines()[0], 90) if user_msgs else "Codex 会话",
+        "title": _human_title(user_msgs[-1], "Codex 会话") if user_msgs else "Codex 会话",
         "user_prompts": [_clip(m, 500) for m in user_msgs[-3:]],
         "last_reply": _clip(assistant_msgs[-1], 1200) if assistant_msgs else "",
         "turn_count": len(user_msgs),
@@ -213,7 +230,7 @@ def _parse_claude_session(path: Path, project_root: Path) -> dict[str, Any] | No
         "cwd": cwd,
         "branch": branch,
         "updated_at": _iso_from_mtime(path),
-        "title": _clip(user_msgs[-1].splitlines()[0], 90) if user_msgs else "Claude Code 会话",
+        "title": _human_title(user_msgs[-1], "Claude Code 会话") if user_msgs else "Claude Code 会话",
         "user_prompts": [_clip(m, 500) for m in user_msgs[-3:]],
         "last_reply": _clip(assistant_msgs[-1], 1200) if assistant_msgs else "",
         "turn_count": len(user_msgs),

@@ -26,207 +26,225 @@ HTML_TEMPLATE = r"""<!doctype html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="relaymemo-token" content="__RELAYMEMO_TOKEN__" />
-<title>RelayMemo · 多 Agent 记忆与接力工作台</title>
+<title>RelayMemo</title>
 <style>
   :root {
-    --bg: #f6f7f9;
-    --sidebar: #111827;
-    --sidebar-hover: #1f2937;
-    --sidebar-active: #2563eb;
-    --sidebar-text: #e5e7eb;
-    --sidebar-muted: #9ca3af;
-    --panel: #ffffff;
-    --border: #e5e7eb;
-    --text: #111827;
-    --muted: #6b7280;
-    --accent: #111827;
-    --accent-soft: #eef2ff;
-    --accent-text: #1d4ed8;
-    --global-bg: #f5f3ff; --global-fg: #6d28d9; --global-bd: #ddd6fe;
-    --ok-bg: #ecfdf5; --ok-fg: #047857;
-    --warn-bg: #fffbeb; --warn-fg: #b45309;
-    --err-bg: #fef2f2; --err-fg: #b91c1c;
-    --radius: 10px;
+    --bg: #ffffff;
+    --surface: #fafafa;
+    --sidebar: #f7f7f8;
+    --hover: #f1f2f4;
+    --active: #eceef2;
+    --border: #e6e8ec;
+    --border-strong: #d4d7de;
+    --text: #18181b;
+    --text-2: #52525b;
+    --muted: #71717a;
+    --ink: #18181b;
+    --ok: #15803d;
+    --warn: #b45309;
+    --err: #b91c1c;
+    --radius: 8px;
   }
   * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
   body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased;
     display: flex; min-height: 100vh;
   }
 
-  /* Left App Sidebar */
+  /* Sidebar — Linear / Vercel light neutral tone */
   aside.sidebar {
-    width: 268px; flex-shrink: 0; background: var(--sidebar); color: var(--sidebar-text);
+    width: 244px; flex-shrink: 0; background: var(--sidebar);
+    border-right: 1px solid var(--border);
     display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0;
-    border-right: 1px solid #1f2937;
   }
-  .sb-head { padding: 18px 16px 12px; display: flex; align-items: baseline; justify-content: space-between; }
-  .sb-head h1 { margin: 0; font-size: 17px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
-  .sb-head .ver { font-size: 11px; color: var(--sidebar-muted); background: #1f2937; padding: 2px 7px; border-radius: 99px; }
-  .sb-actions { padding: 0 12px 12px; display: flex; gap: 6px; }
-  .sb-btn {
-    flex: 1; border: 1px solid #374151; background: #1f2937; color: #f9fafb;
-    padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
-    text-align: center;
+  .sb-head {
+    height: 48px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
   }
-  .sb-btn:hover { background: #374151; }
-  .sb-btn.primary { background: #2563eb; border-color: #2563eb; }
-  .sb-btn.primary:hover { background: #1d4ed8; }
-  .sb-btn.icon { flex: 0 0 auto; padding: 8px 10px; font-weight: 500; }
+  .sb-brand { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; }
+  .sb-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--ink); }
+  .sb-ver { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-  .sb-section { padding: 8px 14px 4px; font-size: 11px; color: var(--sidebar-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .sb-list { flex: 1; overflow-y: auto; padding: 4px 8px 16px; display: flex; flex-direction: column; gap: 4px; }
-  .sb-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 9px 10px; border-radius: 8px; cursor: pointer; color: var(--sidebar-text);
-    transition: background .12s;
+  .sb-add { padding: 10px 10px 6px; display: flex; gap: 6px; }
+  .sb-btn {
+    flex: 1; height: 30px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);
+    border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   }
-  .sb-item:hover { background: var(--sidebar-hover); }
-  .sb-item.active { background: var(--sidebar-active); color: #fff; }
+  .sb-btn:hover { background: var(--hover); }
+  .sb-btn.icon { flex: 0 0 auto; padding: 0 9px; color: var(--text-2); }
+
+  .sb-label { padding: 12px 14px 4px; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .sb-group { padding: 0 8px; }
+  .sb-list { flex: 1; overflow-y: auto; padding: 0 8px 16px; display: flex; flex-direction: column; gap: 2px; }
+  .sb-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 7px 8px; border-radius: 6px; cursor: pointer; color: var(--text-2);
+    transition: background .1s;
+  }
+  .sb-item:hover { background: var(--hover); color: var(--text); }
+  .sb-item.active { background: var(--active); color: var(--text); font-weight: 500; }
   .sb-item-main { min-width: 0; flex: 1; }
-  .sb-item-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sb-item-sub { font-size: 11px; color: var(--sidebar-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
-  .sb-item.active .sb-item-sub { color: #dbeafe; }
+  .sb-item-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-item-sub { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
   .sb-rm {
-    border: none; background: transparent; color: var(--sidebar-muted); cursor: pointer;
+    border: none; background: transparent; color: var(--muted); cursor: pointer;
     font-size: 14px; line-height: 1; padding: 2px 5px; border-radius: 4px; opacity: 0;
   }
   .sb-item:hover .sb-rm { opacity: 1; }
-  .sb-rm:hover { background: rgba(255,255,255,0.14); color: #fff; }
+  .sb-rm:hover { background: rgba(0,0,0,0.06); color: var(--text); }
 
-  /* Right Main Area */
-  .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  /* Workspace */
+  .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
   header.topbar {
-    background: var(--panel); border-bottom: 1px solid var(--border);
-    padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px 16px;
-    flex-wrap: wrap; position: sticky; top: 0; z-index: 10;
+    min-height: 48px; padding: 10px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--bg); position: sticky; top: 0; z-index: 10;
   }
-  .top-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 240px; }
-  .top-title h2 { margin: 0; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .top-path { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .pill { padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 500; border: 1px solid var(--border); background: var(--bg); }
-  .pill.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: #a7f3d0; }
-  .pill.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: #fde68a; }
-  .pill.err { background: var(--err-bg); color: var(--err-fg); border-color: #fecaca; }
-  .pill.global { background: var(--global-bg); color: var(--global-fg); border-color: var(--global-bd); }
+  .top-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1 1 200px; }
+  .top-title h2 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .top-path {
+    font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .stat { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.ok { background: #16a34a; }
+  .dot.warn { background: #d97706; }
+  .dot.err { background: #dc2626; }
 
   nav.tabs {
-    padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--border);
-    display: flex; gap: 8px;
+    padding: 0 24px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 18px; background: var(--bg);
   }
   nav.tabs button {
     background: none; border: none; border-bottom: 2px solid transparent;
-    padding: 10px 14px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer;
+    padding: 9px 2px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer;
+    margin-bottom: -1px;
   }
-  nav.tabs button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  nav.tabs button:hover { color: var(--text); }
+  nav.tabs button.active { color: var(--text); border-bottom-color: var(--ink); }
 
-  main { padding: 20px 24px 48px; max-width: 1160px; width: 100%; }
+  main { padding: 20px 24px 48px; max-width: 1040px; width: 100%; }
   .hidden { display: none !important; }
 
-  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .toolbar-left { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .section-title { font-size: 12px; font-weight: 600; color: var(--text-2); letter-spacing: 0.01em; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .toolbar-left { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; min-width: 0; }
+
   input[type="text"], textarea, select {
-    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;
-    background: var(--panel); color: var(--text); font-family: inherit;
+    border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 9px; font-size: 13px;
+    background: var(--bg); color: var(--text); font-family: inherit;
   }
-  input[type="text"]:focus, textarea:focus, select:focus { outline: 2px solid #cbd5e1; border-color: #94a3b8; }
-  input:disabled { background: #f3f4f6; color: var(--muted); }
-  .search { min-width: 220px; flex: 1; max-width: 320px; }
+  input[type="text"]:focus, textarea:focus, select:focus { outline: none; border-color: var(--ink); }
+  input:disabled { background: var(--surface); color: var(--muted); }
+  .search { min-width: 200px; flex: 1; max-width: 300px; }
 
   .btn {
-    border: 1px solid var(--border); background: var(--panel); color: var(--text);
-    padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);
+    padding: 5px 11px; border-radius: 6px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    line-height: 1.4;
   }
-  .btn:hover:not(:disabled) { background: #f3f4f6; }
+  .btn:hover:not(:disabled) { background: var(--hover); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn.primary:hover:not(:disabled) { background: #1f2937; }
-  .btn.danger { color: var(--err-fg); border-color: #fecaca; }
-  .btn.danger:hover:not(:disabled) { background: var(--err-bg); }
-  .btn.sm { padding: 4px 10px; font-size: 12px; }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.primary:hover:not(:disabled) { background: #27272a; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+  .btn.ghost:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+  .btn.danger { color: var(--err); border-color: #fecaca; }
+  .btn.danger:hover:not(:disabled) { background: #fef2f2; }
+  .btn.sm { padding: 4px 9px; font-size: 12px; }
 
-  .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 2px; gap: 2px; }
   .chip {
-    border: 1px solid var(--border); background: var(--panel); color: var(--muted);
-    padding: 5px 10px; border-radius: 99px; font-size: 12px; cursor: pointer;
+    border: none; background: transparent; color: var(--muted);
+    padding: 3px 9px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 500;
   }
-  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .chip:hover { color: var(--text); }
+  .chip.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-  .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden;
+  /* Clean bordered list for recent sessions */
+  .sess-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 22px; background: var(--bg); }
+  .sess-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
   }
-  .card.dim { opacity: 0.72; }
-  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .card-title { margin: 0; font-size: 15px; font-weight: 600; word-break: break-word; }
-  .card-content { margin: 0; font-size: 13px; color: #374151; white-space: pre-wrap; word-break: break-word; }
-  .card-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
-  .card-meta code { overflow-wrap: anywhere; word-break: break-all; white-space: normal; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #4b5563; }
-  .guide-box { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
-  .guide-title { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--text); }
-  .guide-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-  .guide-step { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .guide-step-num { font-size: 12px; font-weight: 700; color: var(--accent-text); }
-  .guide-quote { font-size: 12px; color: #374151; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px; line-height: 1.45; }
-  .sess-box { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; }
-  .sess-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .sess-list { display: flex; flex-direction: column; gap: 8px; }
-  .sess-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; flex-wrap: wrap; }
-  .sess-info { min-width: 0; flex: 1 1 260px; }
-  .sess-title { font-size: 13px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sess-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+  .sess-row:last-child { border-bottom: none; }
+  .sess-row:hover { background: var(--surface); }
+  .sess-info { min-width: 0; flex: 1; }
+  .sess-title { font-size: 13px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sess-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; margin-top: 2px; flex-wrap: wrap; }
   .sess-acts { display: flex; gap: 6px; flex-shrink: 0; }
-  .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: auto; padding-top: 8px; border-top: 1px solid #f3f4f6; }
-  .tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-text); }
-  .ref-item { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 2px 6px; border-radius: 5px; background: #f3f4f6; }
-  .ref-item.stale { background: var(--warn-bg); color: var(--warn-fg); }
 
-  .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; font-size: 13px; color: var(--muted); }
-  .notice { padding: 8px 10px; border-radius: 8px; font-size: 12px; background: var(--warn-bg); color: var(--warn-fg); border: 1px solid #fde68a; margin-bottom: 12px; }
+  .badge {
+    font-size: 11px; padding: 1px 6px; border-radius: 4px; font-weight: 500;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+  }
+  .badge.ok { color: var(--ok); border-color: #bbf7d0; background: #f0fdf4; }
+  .badge.warn { color: var(--warn); border-color: #fde68a; background: #fffbeb; }
+  .badge.err { color: var(--err); border-color: #fecaca; background: #fef2f2; }
 
-  .split { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
-  @media (max-width: 900px) {
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow: hidden;
+  }
+  .card.dim { opacity: 0.65; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-title { margin: 0; font-size: 13.5px; font-weight: 600; word-break: break-word; }
+  .card-content { margin: 0; font-size: 12.5px; color: var(--text-2); white-space: pre-wrap; word-break: break-word; }
+  .card-meta { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+  .card-meta code { overflow-wrap: anywhere; word-break: break-all; white-space: normal; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--text-2); }
+  .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
+
+  .ref-item { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 1px 5px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+  .ref-item.stale { border-color: #fde68a; background: #fffbeb; color: var(--warn); }
+
+  .pager { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; font-size: 12px; color: var(--muted); }
+  .notice { padding: 8px 10px; border-radius: 6px; font-size: 12px; background: #fffbeb; color: var(--warn); border: 1px solid #fde68a; margin-bottom: 12px; }
+
+  .split { display: grid; grid-template-columns: 240px 1fr; gap: 14px; }
+  @media (max-width: 860px) {
     body { flex-direction: column; }
     aside.sidebar { width: 100%; height: auto; position: static; }
     .split { grid-template-columns: 1fr; }
   }
-  .list-panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .task-item {
-    padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
-    display: flex; flex-direction: column; gap: 4px;
-  }
+  .list-panel { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .task-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
   .task-item:last-child { border-bottom: none; }
-  .task-item:hover { background: #f9fafb; }
-  .task-item.active { background: #f3f4f6; border-left: 3px solid var(--accent); }
-  .task-name { font-weight: 600; font-size: 14px; }
-  .task-sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task-item:hover { background: var(--surface); }
+  .task-item.active { background: var(--active); }
+  .task-name { font-weight: 500; font-size: 13px; }
+  .task-sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
 
   pre.code {
-    background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px;
-    font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 8px 0 0;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    padding: 12px; border-radius: 6px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 6px 0 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   .empty {
-    background: var(--panel); border: 1px dashed var(--border); border-radius: var(--radius);
-    padding: 36px 20px; text-align: center; color: var(--muted); font-size: 14px;
+    background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius);
+    padding: 28px 20px; text-align: center; color: var(--muted); font-size: 13px;
   }
-  details.manual { margin-top: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; }
-  details.manual summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
+  details.manual { margin-top: 16px; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+  details.manual summary { cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--text-2); }
 
   dialog {
-    border: 1px solid var(--border); border-radius: 12px; padding: 20px; width: min(560px, 92vw);
-    box-shadow: 0 20px 50px rgba(0,0,0,0.16);
+    border: 1px solid var(--border); border-radius: 10px; padding: 20px; width: min(520px, 92vw);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.12);
   }
-  dialog::backdrop { background: rgba(15,23,42,0.45); }
-  .form-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-  .form-row label { font-size: 12px; font-weight: 600; color: #374151; }
+  dialog::backdrop { background: rgba(0,0,0,0.28); }
+  .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 11px; }
+  .form-row label { font-size: 12px; font-weight: 500; color: var(--text-2); }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .toast {
-    position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff;
-    padding: 10px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s;
+    position: fixed; bottom: 18px; right: 18px; background: var(--ink); color: #fff;
+    padding: 8px 13px; border-radius: 6px; font-size: 12.5px; opacity: 0; transition: opacity .18s;
     pointer-events: none; z-index: 99;
   }
   .toast.show { opacity: 1; }
@@ -235,73 +253,68 @@ HTML_TEMPLATE = r"""<!doctype html>
 <body>
 <aside class="sidebar">
   <div class="sb-head">
-    <h1>RelayMemo</h1>
-    <span class="ver" id="version">v0.7</span>
+    <div class="sb-brand"><span class="sb-dot"></span><span>RelayMemo</span></div>
+    <span class="sb-ver" id="version">v0.8</span>
   </div>
-  <div class="sb-actions">
-    <button class="sb-btn primary" id="btn-pick-folder">+ 选择本地目录</button>
-    <button class="sb-btn icon" id="btn-add-path" title="手动粘贴项目路径">粘贴</button>
+  <div class="sb-add">
+    <button class="sb-btn" id="btn-pick-folder">+ 添加项目</button>
+    <button class="sb-btn icon" id="btn-add-path" title="手动输入路径">路径</button>
   </div>
-  <div class="sb-section">全局</div>
-  <div style="padding: 2px 8px;">
+  <div class="sb-label">全局</div>
+  <div class="sb-group">
     <div class="sb-item" id="nav-global-mem">
       <div class="sb-item-main">
-        <div class="sb-item-name">跨项目公用记忆</div>
-        <div class="sb-item-sub" id="sb-global-sub">~/.relaymemo/global.sqlite3</div>
+        <div class="sb-item-name">全局记忆</div>
+        <div class="sb-item-sub" id="sb-global-sub">0 条</div>
       </div>
     </div>
   </div>
-  <div class="sb-section">已添加项目</div>
+  <div class="sb-label">项目</div>
   <div class="sb-list" id="project-list"></div>
 </aside>
 
 <div class="workspace">
   <header class="topbar">
     <div class="top-title">
-      <h2 id="top-name">正在加载工作台…</h2>
+      <h2 id="top-name">RelayMemo</h2>
       <div class="top-path" id="top-path"></div>
     </div>
     <div class="meta" id="project-meta"></div>
   </header>
 
   <nav class="tabs" id="project-tabs">
-    <button class="active" data-tab="handoffs">任务接力与凭据</button>
-    <button data-tab="memories">项目与公用记忆</button>
-    <button data-tab="connect">客户端 MCP 配置</button>
+    <button class="active" data-tab="handoffs">交接</button>
+    <button data-tab="memories">记忆</button>
+    <button data-tab="connect">集成</button>
   </nav>
 
   <main>
-    <!-- EMPTY STATE WHEN NO PROJECT SELECTED -->
     <section id="tab-welcome" class="hidden">
       <div class="empty">
-        <h3 style="margin:0 0 8px;color:var(--text);">还没有添加本地项目</h3>
-        <p style="margin:0 0 16px;">点击左侧「+ 选择本地目录」把你的代码仓库加入工作台，即可集中管理跨 Agent 记忆、任务接力与 MCP 配置。</p>
-        <button class="btn primary" onclick="document.getElementById('btn-pick-folder').click()">+ 选择本地项目目录</button>
+        <p style="margin:0 0 12px;color:var(--text);font-weight:500;">还没有添加项目目录</p>
+        <p style="margin:0 0 14px;">从本地选择一个代码目录即可查看最近会话、交接记录和项目记忆。</p>
+        <button class="btn primary" onclick="document.getElementById('btn-pick-folder').click()">+ 添加项目</button>
       </div>
     </section>
 
     <!-- TAB 1: HANDOFFS -->
     <section id="tab-handoffs" class="hidden">
-      <div id="recent-sessions-box" class="sess-box hidden">
-        <div class="sess-head">
-          <div>
-            <strong style="font-size:14px;">最近本地会话（无需提前保存 · 1 秒接力）</strong>
-            <span style="font-size:12px;color:var(--muted);margin-left:8px;">自动识别当前项目的 Codex / Claude Code 本地会话，限流或换工具时直接捞取现场</span>
-          </div>
-          <button class="btn sm" id="btn-refresh-sessions">刷新会话</button>
+      <div id="recent-sessions-box" class="hidden">
+        <div class="section-head">
+          <span class="section-title">最近会话</span>
+          <button class="btn ghost sm" id="btn-refresh-sessions">刷新</button>
         </div>
-        <div id="recent-sessions-list" class="sess-list"></div>
+        <div id="recent-sessions-list" class="sess-wrap"></div>
       </div>
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <span style="font-size:13px;color:var(--muted);">当前项目接力记录保存在 <code>.relaymemo/state.sqlite3</code>（不拷贝代码）</span>
-        </div>
-        <button class="btn primary" id="btn-new-task">+ 保存新交接</button>
+
+      <div class="section-head">
+        <span class="section-title">已保存的交接</span>
+        <button class="btn primary sm" id="btn-new-task">+ 新建交接</button>
       </div>
       <div class="split">
         <div class="list-panel" id="task-list"></div>
         <div class="card" id="task-detail">
-          <div class="empty">选择左侧任务查看接力卡、Git 漂移和实测验证凭据。</div>
+          <div class="empty" style="border:none;">选择左侧条目查看详情。</div>
         </div>
       </div>
     </section>
@@ -310,184 +323,167 @@ HTML_TEMPLATE = r"""<!doctype html>
     <section id="tab-memories" class="hidden">
       <div class="toolbar">
         <div class="toolbar-left">
-          <input class="search" id="mem-search" type="text" placeholder="搜索标题、正文、标签或文件路径…" />
-          <div class="chip-group" id="scope-chips">
-            <button class="chip active" data-scope="project">仅当前项目</button>
-            <button class="chip" data-scope="global">公用记忆</button>
-            <button class="chip" data-scope="all">合并查看</button>
+          <input class="search" id="mem-search" type="text" placeholder="搜索记忆…" />
+          <div class="seg" id="scope-chips">
+            <button class="chip active" data-scope="project">当前项目</button>
+            <button class="chip" data-scope="global">全局</button>
+            <button class="chip" data-scope="all">全部</button>
           </div>
-          <div class="chip-group" id="cat-chips">
-            <button class="chip active" data-cat="">全部分类</button>
-            <button class="chip" data-cat="decision">架构决策</button>
-            <button class="chip" data-cat="convention">协作约定</button>
-            <button class="chip" data-cat="pitfall">踩坑记录</button>
-            <button class="chip" data-cat="fact">项目事实</button>
+          <div class="seg" id="cat-chips">
+            <button class="chip active" data-cat="">全部</button>
+            <button class="chip" data-cat="decision">决策</button>
+            <button class="chip" data-cat="convention">约定</button>
+            <button class="chip" data-cat="pitfall">踩坑</button>
+            <button class="chip" data-cat="fact">事实</button>
           </div>
         </div>
-        <button class="btn primary" id="btn-new-mem">+ 新增记忆</button>
+        <button class="btn primary sm" id="btn-new-mem">+ 新建记忆</button>
       </div>
       <div id="mem-list" class="grid"></div>
       <div id="mem-pager" class="pager hidden"></div>
     </section>
 
-    <!-- TAB 3: CONNECTORS -->
+    <!-- TAB 3: INTEGRATIONS -->
     <section id="tab-connect" class="hidden">
       <div class="toolbar">
         <div class="toolbar-left">
-          <div class="chip-group" id="conn-scope-chips">
-            <button class="chip active" data-cscope="project">项目级配置（推荐，按仓库隔离）</button>
-            <button class="chip" data-cscope="user">用户级配置（锁定当前项目）</button>
+          <div class="seg" id="conn-scope-chips">
+            <button class="chip active" data-cscope="project">项目配置</button>
+            <button class="chip" data-cscope="user">用户配置</button>
           </div>
-          <span id="conn-summary" style="font-size:12px;color:var(--muted);">正在读取配置状态…</span>
+          <span id="conn-summary" style="font-size:12px;color:var(--muted);"></span>
         </div>
-        <button class="btn" id="btn-rescan">刷新状态</button>
+        <button class="btn ghost sm" id="btn-rescan">刷新</button>
       </div>
       <div class="grid" id="connector-grid"></div>
-      <div class="guide-box" style="margin-top:16px;">
-        <div class="guide-title">接入完成后，平时直接跟 AI 对话即可（不用回网页手填）</div>
-        <div class="guide-steps">
-          <div class="guide-step">
-            <div class="guide-step-num">换 AI 或下班前 · 让当前 AI 保存</div>
-            <div class="guide-quote" id="q-save">用 RelayMemo 保存这次开发进度和下一步，再把关键决策记到项目记忆里。</div>
-            <div><button class="btn sm" onclick="copyPrompt('save')">复制这句话</button></div>
-          </div>
-          <div class="guide-step">
-            <div class="guide-step-num">打开另一个 AI 后 · 让它自动接力</div>
-            <div class="guide-quote" id="q-resume">先用 RelayMemo 读取本项目的记忆和上次交接进度，核对文件变化后继续。</div>
-            <div><button class="btn sm" onclick="copyPrompt('resume')">复制这句话</button></div>
-          </div>
-        </div>
-      </div>
       <details class="manual">
-        <summary>查看手动 MCP 配置片段（锁定当前选中项目）</summary>
-        <div class="grid" id="manual-snippets" style="margin-top:12px;"></div>
+        <summary>手动配置片段</summary>
+        <div class="grid" id="manual-snippets" style="margin-top:10px;"></div>
       </details>
     </section>
   </main>
 </div>
 
-<!-- DIALOG: ADD PATH MANUALLY -->
+<!-- DIALOG: ADD PATH -->
 <dialog id="dlg-add-path">
-  <h3 style="margin:0 0 12px;">添加本地项目目录</h3>
+  <h3 style="margin:0 0 12px;font-size:14px;">添加本地项目目录</h3>
   <form id="form-add-path">
     <div class="form-row">
-      <label>本地目录绝对路径（自动定位 Git 根目录，仅登记路径不拷贝文件）</label>
-      <input type="text" id="p-path" required placeholder="/Users/yourname/projects/my-repo" />
+      <label>目录路径（仅登记路径，不复制文件）</label>
+      <input type="text" id="p-path" required placeholder="/Users/name/projects/repo" />
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
       <button type="button" class="btn" onclick="document.getElementById('dlg-add-path').close()">取消</button>
-      <button type="submit" class="btn primary">添加项目</button>
+      <button type="submit" class="btn primary">添加</button>
     </div>
   </form>
 </dialog>
 
-<!-- DIALOG: PREVIEW CONNECTOR CHANGE -->
+<!-- DIALOG: PREVIEW CONNECTOR -->
 <dialog id="dlg-preview">
-  <h3 style="margin:0 0 10px;" id="dlg-prev-title">确认修改客户端配置</h3>
-  <div class="card-meta" style="margin-bottom:8px;">目标文件：<code id="dlg-prev-path"></code></div>
+  <h3 style="margin:0 0 8px;font-size:14px;" id="dlg-prev-title">确认修改配置</h3>
+  <div class="card-meta" style="margin-bottom:8px;"><code><span id="dlg-prev-path"></span></code></div>
   <div class="notice" id="dlg-prev-desc"></div>
   <pre class="code" id="dlg-prev-snippet"></pre>
   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
     <button type="button" class="btn" onclick="document.getElementById('dlg-preview').close()">取消</button>
-    <button type="button" class="btn primary" id="btn-confirm-preview">确认执行</button>
+    <button type="button" class="btn primary" id="btn-confirm-preview">确认</button>
   </div>
 </dialog>
 
 <!-- DIALOG: MEMORY -->
 <dialog id="dlg-mem">
-  <h3 style="margin:0 0 14px;" id="dlg-mem-title">新增记忆</h3>
+  <h3 style="margin:0 0 12px;font-size:14px;" id="dlg-mem-title">新建记忆</h3>
   <form id="form-mem">
     <div class="form-grid">
       <div class="form-row">
         <label>作用域</label>
         <select id="m-scope">
-          <option value="project" selected>当前项目记忆（支持关联文件漂移检测）</option>
-          <option value="global">跨项目公用记忆（显式开启后对其他项目可见）</option>
+          <option value="project" selected>当前项目</option>
+          <option value="global">全局（跨项目）</option>
         </select>
       </div>
       <div class="form-row">
         <label>分类</label>
         <select id="m-category">
-          <option value="decision">架构决策 (decision)</option>
-          <option value="convention">协作约定 (convention)</option>
-          <option value="pitfall">踩坑记录 (pitfall)</option>
-          <option value="fact" selected>项目事实 (fact)</option>
+          <option value="decision">决策</option>
+          <option value="convention">约定</option>
+          <option value="pitfall">踩坑</option>
+          <option value="fact" selected>事实</option>
         </select>
       </div>
     </div>
-    <div id="global-warn" class="notice hidden">
-      提示：公用记忆保存在本机用户目录，开启了公用记忆读取的项目均可查看。不要写入客户信息、凭据或单项目私密约定。
-    </div>
+    <div id="global-warn" class="notice hidden">全局记忆对开启了全局读取的项目可见，请勿写入密钥或敏感信息。</div>
     <div class="form-grid">
       <div class="form-row">
         <label>标题 *</label>
-        <input type="text" id="m-title" required placeholder="例如：保持零第三方依赖" />
+        <input type="text" id="m-title" required placeholder="简短标题" />
       </div>
       <div class="form-row">
-        <label>来源标识</label>
-        <input type="text" id="m-agent" value="user" placeholder="user / codex / claude / cursor" />
+        <label>来源</label>
+        <input type="text" id="m-agent" value="user" placeholder="user / codex / claude" />
       </div>
     </div>
     <div class="form-row">
       <label>内容 *</label>
-      <textarea id="m-content" rows="5" required placeholder="写清约定、决策原因或踩坑详情（自动拦截常见密钥形态）"></textarea>
+      <textarea id="m-content" rows="4" required placeholder="具体决策、约束或注意事项"></textarea>
     </div>
     <div class="form-grid">
       <div class="form-row">
-        <label>稳定 Key（可选，复用即更新并保留旧版历史）</label>
-        <input type="text" id="m-key" placeholder="如 zero-deps" />
+        <label>Key（可选，同 Key 更新）</label>
+        <input type="text" id="m-key" placeholder="如 api-auth" />
       </div>
       <div class="form-row">
-        <label>标签（逗号分隔，最多 8 个）</label>
-        <input type="text" id="m-tags" placeholder="architecture, policy" />
+        <label>标签（逗号分隔）</label>
+        <input type="text" id="m-tags" placeholder="backend, auth" />
       </div>
     </div>
     <div class="form-row">
-      <label>关联文件（仅当前项目记忆支持，项目相对路径逗号分隔）</label>
-      <input type="text" id="m-refs" placeholder="src/relaymemo/mcp_server.py" />
+      <label>关联文件（相对路径，逗号分隔）</label>
+      <input type="text" id="m-refs" placeholder="src/auth.py" />
     </div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
       <button type="button" class="btn" onclick="document.getElementById('dlg-mem').close()">取消</button>
-      <button type="submit" class="btn primary">保存记忆</button>
+      <button type="submit" class="btn primary">保存</button>
     </div>
   </form>
 </dialog>
 
-<!-- DIALOG: TASK HANDOFF -->
+<!-- DIALOG: TASK -->
 <dialog id="dlg-task">
-  <h3 style="margin:0 0 14px;">保存新任务交接</h3>
+  <h3 style="margin:0 0 12px;font-size:14px;">新建交接</h3>
   <form id="form-task">
     <div class="form-row">
-      <label>任务 ID（小写字母/数字/-/_）*</label>
-      <input type="text" id="t-task" required placeholder="例如：stream-fix" />
+      <label>任务 ID *</label>
+      <input type="text" id="t-task" required placeholder="如 stream-fix" />
     </div>
     <div class="form-row">
-      <label>目标（可选）</label>
-      <input type="text" id="t-goal" placeholder="这次任务要解决什么问题" />
+      <label>目标</label>
+      <input type="text" id="t-goal" placeholder="要解决的问题" />
     </div>
     <div class="form-row">
-      <label>验收条件（可选）</label>
-      <input type="text" id="t-acceptance" placeholder="做到什么算完成" />
+      <label>验收条件</label>
+      <input type="text" id="t-acceptance" placeholder="完成标准" />
     </div>
     <div class="form-row">
-      <label>已完成进展与当前问题 *</label>
-      <textarea id="t-summary" rows="4" required placeholder="写清已经核实完成的事实和尚未解决的问题"></textarea>
+      <label>当前进展 *</label>
+      <textarea id="t-summary" rows="4" required placeholder="已完成的内容和遗留问题"></textarea>
     </div>
     <div class="form-row">
-      <label>下一步（每行一条，1–8 条）*</label>
-      <textarea id="t-next" rows="3" required placeholder="在另一个客户端恢复并核对证据&#10;运行全量 unittest"></textarea>
+      <label>下一步（每行一条）*</label>
+      <textarea id="t-next" rows="3" required placeholder="补边界测试&#10;回归验证"></textarea>
     </div>
     <div class="form-row">
-      <label>证据文件（项目相对路径，逗号分隔，可选）</label>
-      <input type="text" id="t-refs" placeholder="src/relaymemo/connector.py" />
+      <label>关联文件（相对路径，逗号分隔）</label>
+      <input type="text" id="t-refs" placeholder="src/parser.py" />
     </div>
     <div class="form-row">
-      <label>决策 / 注意事项（可选）</label>
+      <label>备注</label>
       <textarea id="t-notes" rows="2"></textarea>
     </div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
       <button type="button" class="btn" onclick="document.getElementById('dlg-task').close()">取消</button>
-      <button type="submit" class="btn primary">保存交接</button>
+      <button type="submit" class="btn primary">保存</button>
     </div>
   </form>
 </dialog>
@@ -502,11 +498,11 @@ if (window.location.search.includes('token=')) {
   window.history.replaceState({}, document.title, window.location.pathname);
 }
 
-const CAT_LABELS = { decision: '架构决策', convention: '协作约定', pitfall: '踩坑记录', fact: '项目事实' };
+const CAT_LABELS = { decision: '决策', convention: '约定', pitfall: '踩坑', fact: '事实' };
 const PAGE_SIZE = 20;
 
 let projects = [];
-let activeMode = 'project'; // 'project' | 'global'
+let activeMode = 'project';
 let activeProjectId = '';
 let activeTab = 'handoffs';
 let activeScope = 'project';
@@ -524,11 +520,27 @@ function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2800);
+  setTimeout(() => el.classList.remove('show'), 2400);
 }
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const now = new Date();
+  const diffMin = Math.floor((now - d) / 60000);
+  if (diffMin >= 0 && diffMin < 1) return '刚刚';
+  if (diffMin >= 1 && diffMin < 60) return `${diffMin} 分钟前`;
+  const pad = n => String(n).padStart(2, '0');
+  const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (d.toDateString() === now.toDateString()) return `今天 ${hhmm}`;
+  const yest = new Date(now); yest.setDate(now.getDate() - 1);
+  if (d.toDateString() === yest.toDateString()) return `昨天 ${hhmm}`;
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${hhmm}`;
 }
 
 function pidParam(prefix = '?') {
@@ -550,51 +562,7 @@ async function api(url, opts = {}) {
   return data;
 }
 
-const PROMPTS = {
-  save: '用 RelayMemo 保存这次开发进度和下一步，再把关键决策记到项目记忆里。',
-  resume: '先用 RelayMemo 读取本项目的记忆和上次交接进度，核对文件变化后继续。',
-};
-
-window.copyPrompt = function(kind) {
-  copyText(PROMPTS[kind], '已复制话术，直接粘贴发给 AI 即可');
-};
-
-window.switchTab = function(tabName) {
-  activeTab = tabName;
-  document.querySelectorAll('#project-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-  syncViewVisibility();
-};
-
-function renderQuickGuide(emptyLabel) {
-  const connectedCount = currentConnectors.filter(c => c.connected).length;
-  const step1Action = connectedCount > 0
-    ? `<span class="pill ok">已接入 ${connectedCount} 个客户端</span>`
-    : `<button class="btn sm primary" onclick="switchTab('connect')">去接入 AI 客户端 →</button>`;
-  return `
-    <div class="guide-box" style="grid-column:1/-1;">
-      <div class="guide-title">${esc(emptyLabel)} — 3 步让多个 AI 共享本项目记忆</div>
-      <div class="guide-steps">
-        <div class="guide-step">
-          <div class="guide-step-num">第 1 步 · 给本项目接上 AI（只做一次）</div>
-          <div style="font-size:12px;color:var(--muted);">把 Claude Code / Codex / Cursor 等客户端绑定到当前目录。</div>
-          <div>${step1Action}</div>
-        </div>
-        <div class="guide-step">
-          <div class="guide-step-num">第 2 步 · 写完代码让 AI 自己存</div>
-          <div class="guide-quote">${esc(PROMPTS.save)}</div>
-          <div><button class="btn sm" onclick="copyPrompt('save')">复制发给当前 AI</button></div>
-        </div>
-        <div class="guide-step">
-          <div class="guide-step-num">第 3 步 · 换另一个 AI 自动接着干</div>
-          <div class="guide-quote">${esc(PROMPTS.resume)}</div>
-          <div><button class="btn sm" onclick="copyPrompt('resume')">复制发给新 AI</button></div>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-async function copyText(text, label = '已复制到剪贴板') {
+async function copyText(text, label = '已复制') {
   try {
     await navigator.clipboard.writeText(text);
     toast(label);
@@ -603,20 +571,26 @@ async function copyText(text, label = '已复制到剪贴板') {
   }
 }
 
+window.switchTab = function(tabName) {
+  activeTab = tabName;
+  document.querySelectorAll('#project-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  syncViewVisibility();
+};
+
 function renderSidebar() {
   document.getElementById('nav-global-mem').classList.toggle('active', activeMode === 'global');
   const wrap = document.getElementById('project-list');
   if (!projects.length) {
-    wrap.innerHTML = `<div style="padding:12px 10px;font-size:12px;color:var(--sidebar-muted);">暂无已添加项目，点上方「+ 选择本地目录」开始。</div>`;
+    wrap.innerHTML = `<div style="padding:10px 8px;font-size:12px;color:var(--muted);">暂无项目</div>`;
     return;
   }
   wrap.innerHTML = projects.map(p => `
     <div class="sb-item ${activeMode === 'project' && p.id === activeProjectId ? 'active' : ''}" onclick="selectProject('${esc(p.id)}')">
       <div class="sb-item-main">
-        <div class="sb-item-name" title="${esc(p.path)}">${esc(p.name)}${p.exists ? '' : ' (已缺失)'}</div>
-        <div class="sb-item-sub">${p.in_git ? esc(p.branch || 'git') + ' · ' : ''}记忆 ${p.memory_count} · 任务 ${p.task_count}</div>
+        <div class="sb-item-name" title="${esc(p.path)}">${esc(p.name)}${p.exists ? '' : ' (已移除)'}</div>
+        <div class="sb-item-sub">${p.in_git ? esc(p.branch || 'git') : '本地目录'} · ${p.task_count} 交接 · ${p.memory_count} 记忆</div>
       </div>
-      <button class="sb-rm" title="从工作台移出（不删除本地文件）" onclick="event.stopPropagation(); removeProject('${esc(p.id)}', '${esc(p.name)}')">×</button>
+      <button class="sb-rm" title="从列表移除" onclick="event.stopPropagation(); removeProject('${esc(p.id)}', '${esc(p.name)}')">×</button>
     </div>
   `).join('');
 }
@@ -631,8 +605,9 @@ function syncViewVisibility() {
     document.getElementById('tab-handoffs').classList.add('hidden');
     document.getElementById('tab-connect').classList.add('hidden');
     document.getElementById('tab-memories').classList.remove('hidden');
-    document.getElementById('top-name').textContent = '跨项目公用记忆';
-    document.getElementById('top-path').textContent = '~/.relaymemo/global.sqlite3 · 不绑定单一仓库';
+    document.getElementById('top-name').textContent = '全局记忆';
+    document.getElementById('top-path').textContent = '~/.relaymemo/global.sqlite3';
+    document.getElementById('project-meta').innerHTML = '';
     return;
   }
   if (!activeProjectId) {
@@ -641,8 +616,8 @@ function syncViewVisibility() {
     document.getElementById('tab-handoffs').classList.add('hidden');
     document.getElementById('tab-memories').classList.add('hidden');
     document.getElementById('tab-connect').classList.add('hidden');
-    document.getElementById('top-name').textContent = 'RelayMemo 工作台';
-    document.getElementById('top-path').textContent = '请选择或添加一个本地项目目录';
+    document.getElementById('top-name').textContent = 'RelayMemo';
+    document.getElementById('top-path').textContent = '';
     document.getElementById('project-meta').innerHTML = '';
     return;
   }
@@ -658,7 +633,7 @@ async function loadProjects(preferredId = '') {
   const data = await api('/api/projects');
   projects = data.items || [];
   document.getElementById('version').textContent = 'v' + data.version;
-  document.getElementById('sb-global-sub').textContent = `共 ${data.global_memory_count} 条公用记忆`;
+  document.getElementById('sb-global-sub').textContent = `${data.global_memory_count} 条`;
   if (preferredId && projects.some(p => p.id === preferredId)) {
     activeProjectId = preferredId;
   } else if (activeProjectId && projects.some(p => p.id === activeProjectId)) {
@@ -689,21 +664,18 @@ document.getElementById('nav-global-mem').addEventListener('click', async () => 
   activePage = 0;
   renderSidebar();
   syncViewVisibility();
-  document.getElementById('project-meta').innerHTML = '<span class="pill global">全局视图</span>';
   await loadMemories();
 });
 
 window.removeProject = async function(pid, name) {
-  if (!confirm(`从工作台列表移出项目 "${name}" 吗？（不会删除你的代码或 .relaymemo 数据）`)) return;
+  if (!confirm(`从列表移除 "${name}"？（不会删除本地文件）`)) return;
   try {
     await api('/api/projects/' + encodeURIComponent(pid), { method: 'DELETE' });
     if (activeProjectId === pid) activeProjectId = '';
     await loadProjects();
     syncViewVisibility();
-    if (activeMode === 'project' && activeProjectId) {
-      await refreshActiveWorkspace();
-    }
-    toast(`已移出 ${name}`);
+    if (activeMode === 'project' && activeProjectId) await refreshActiveWorkspace();
+    toast(`已移除 ${name}`);
   } catch (err) {
     toast(err.message);
   }
@@ -712,21 +684,19 @@ window.removeProject = async function(pid, name) {
 document.getElementById('btn-pick-folder').addEventListener('click', async () => {
   const btn = document.getElementById('btn-pick-folder');
   btn.disabled = true;
-  btn.textContent = '请在弹窗中选择…';
+  btn.textContent = '选择中…';
   try {
     const res = await api('/api/projects/pick', { method: 'POST', body: '{}' });
-    if (res.cancelled) {
-      toast('已取消选择');
-    } else if (res.project) {
+    if (!res.cancelled && res.project) {
       await loadProjects(res.project.id);
       await selectProject(res.project.id);
-      toast(`已添加项目：${res.project.name}`);
+      toast(`已添加 ${res.project.name}`);
     }
   } catch (err) {
     toast(err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = '+ 选择本地目录';
+    btn.textContent = '+ 添加项目';
   }
 });
 
@@ -745,19 +715,14 @@ document.getElementById('form-add-path').addEventListener('submit', async (e) =>
     document.getElementById('dlg-add-path').close();
     await loadProjects(res.id);
     await selectProject(res.id);
-    toast(`已添加项目：${res.name}`);
+    toast(`已添加 ${res.name}`);
   } catch (err) {
     toast(err.message);
   }
 });
 
 document.querySelectorAll('#project-tabs button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#project-tabs button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeTab = btn.dataset.tab;
-    syncViewVisibility();
-  });
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
 
 document.querySelectorAll('#conn-scope-chips .chip').forEach(chip => {
@@ -791,10 +756,7 @@ document.querySelectorAll('#cat-chips .chip').forEach(chip => {
 
 document.getElementById('mem-search').addEventListener('input', () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    activePage = 0;
-    loadMemories();
-  }, 250);
+  searchTimer = setTimeout(() => { activePage = 0; loadMemories(); }, 250);
 });
 
 function syncScopeUI(scopeVal) {
@@ -814,50 +776,108 @@ async function loadOverview() {
   document.getElementById('top-path').textContent = ov.project;
   const g = ov.git;
   document.getElementById('project-meta').innerHTML = `
-    <span class="pill ${g.in_git ? 'ok' : 'warn'}">${g.in_git ? 'Git: ' + esc(g.branch || 'detached') + ' · ' + esc((g.head || '').slice(0, 8)) : '非 Git 目录'}</span>
-    <span class="pill">项目记忆 ${ov.project_memory_count}</span>
-    <span class="pill global">公用记忆 ${ov.global_memory_count}</span>
-    <span class="pill">任务 ${ov.task_count}</span>
+    <span class="stat"><span class="dot ${g.in_git ? 'ok' : 'warn'}"></span>${g.in_git ? esc(g.branch || 'detached') + ' · ' + esc((g.head || '').slice(0, 7)) : '非 Git 目录'}</span>
+    <span class="stat">${ov.task_count} 交接</span>
+    <span class="stat">${ov.project_memory_count} 记忆</span>
   `;
   renderManualSnippets(ov);
 }
+
+async function loadSessions() {
+  if (!activeProjectId) return;
+  const box = document.getElementById('recent-sessions-box');
+  const wrap = document.getElementById('recent-sessions-list');
+  try {
+    const data = await api('/api/sessions' + pidParam('?'));
+    currentSessions = data.items || [];
+  } catch {
+    currentSessions = [];
+  }
+  if (!currentSessions.length) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  wrap.innerHTML = currentSessions.map(s => `
+    <div class="sess-row">
+      <div class="sess-info">
+        <div class="sess-title" title="${esc(s.title)}">${esc(s.title)}</div>
+        <div class="sess-meta">
+          <span class="badge">${esc(s.source_label)}</span>
+          <span>${esc(fmtTime(s.updated_at))}</span>
+          <span>${s.turn_count} 轮</span>
+          ${s.last_reply ? '' : '<span class="badge warn">未完成</span>'}
+        </div>
+      </div>
+      <div class="sess-acts">
+        <button class="btn sm" onclick="grabSessionCard('${esc(s.source)}', '${esc(s.session_id)}')">复制上下文</button>
+        <button class="btn ghost sm" onclick="convertSessionToTask('${esc(s.source)}', '${esc(s.session_id)}')">保存</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.grabSessionCard = async function(source, sid) {
+  try {
+    const data = await api(`/api/sessions/${encodeURIComponent(source)}/${encodeURIComponent(sid)}/handoff${pidParam('?')}`);
+    await copyText(data.card, '已复制上下文');
+  } catch (err) {
+    toast(err.message);
+  }
+};
+
+window.convertSessionToTask = async function(source, sid) {
+  try {
+    const data = await api(`/api/sessions/${encodeURIComponent(source)}/${encodeURIComponent(sid)}/handoff${pidParam('?')}`);
+    const d = data.draft;
+    document.getElementById('form-task').reset();
+    document.getElementById('t-task').value = d.task || '';
+    document.getElementById('t-goal').value = d.goal || '';
+    document.getElementById('t-summary').value = d.summary || '';
+    document.getElementById('t-next').value = (d.next || []).join('\n');
+    document.getElementById('t-refs').value = (d.refs || []).join(', ');
+    document.getElementById('t-notes').value = d.notes || '';
+    document.getElementById('dlg-task').showModal();
+  } catch (err) {
+    toast(err.message);
+  }
+};
+
+document.getElementById('btn-refresh-sessions').addEventListener('click', async () => {
+  await loadSessions();
+  toast('已刷新');
+});
 
 async function loadConnectors() {
   if (!activeProjectId) return;
   const data = await api(`/api/connectors?target_scope=${encodeURIComponent(activeConnScope)}${pidParam('&')}`);
   currentConnectors = data.items;
-  const detectedCount = currentConnectors.filter(c => c.detected).length;
   const managedCount = currentConnectors.filter(c => c.managed).length;
-  document.getElementById('conn-summary').textContent =
-    `检测到 ${detectedCount} 个客户端 · 当前视图已托管 ${managedCount} 个（手写配置只读保护）`;
+  document.getElementById('conn-summary').textContent = `已接入 ${managedCount} / ${currentConnectors.length}`;
 
   document.getElementById('connector-grid').innerHTML = currentConnectors.map(c => {
-    let statusPill = '<span class="pill">未检测到</span>';
-    let actionBtn = `<button class="btn sm primary" onclick="openConnectorPreview('${esc(c.id)}', 'connect')">预览并写入</button>`;
+    let statusBadge = '<span class="badge">未检测到</span>';
+    let actionBtn = `<button class="btn sm" onclick="openConnectorPreview('${esc(c.id)}', 'connect')">配置</button>`;
     if (c.ownership === 'managed') {
-      statusPill = '<span class="pill ok">已托管</span>';
-      actionBtn = `<button class="btn sm danger" onclick="openConnectorPreview('${esc(c.id)}', 'disconnect')">预览并移除</button>`;
+      statusBadge = '<span class="badge ok">已接入</span>';
+      actionBtn = `<button class="btn sm danger" onclick="openConnectorPreview('${esc(c.id)}', 'disconnect')">移除</button>`;
     } else if (c.ownership === 'manual' || c.ownership === 'modified') {
-      statusPill = '<span class="pill warn">手写/已改（只读）</span>';
-      actionBtn = '<button class="btn sm" disabled title="非本工具登记或已被手动修改，只读保护">只读保护</button>';
+      statusBadge = '<span class="badge warn">手动配置</span>';
+      actionBtn = '<button class="btn sm" disabled>只读</button>';
     } else if (c.ownership === 'invalid') {
-      statusPill = '<span class="pill err">配置无法解析</span>';
-      actionBtn = '<button class="btn sm" disabled>需先修复</button>';
+      statusBadge = '<span class="badge err">格式异常</span>';
+      actionBtn = '<button class="btn sm" disabled>需修复</button>';
     } else if (c.detected) {
-      statusPill = '<span class="pill warn">已发现 · 未配置</span>';
+      statusBadge = '<span class="badge">未配置</span>';
     }
-    const scopeHint = (activeConnScope === 'project' && !c.supports_project_scope)
-      ? '<div class="card-meta">注：该客户端无仓库级 MCP 文件，将写入用户级配置并锁定当前项目路径。</div>'
-      : '';
     return `
       <article class="card ${!c.detected && !c.connected ? 'dim' : ''}">
         <div class="card-head">
           <h3 class="card-title">${esc(c.name)}</h3>
-          ${statusPill}
+          ${statusBadge}
         </div>
         <div class="card-meta"><code>${esc(c.config_path)}</code></div>
-        ${scopeHint}
-        ${c.note ? `<div class="card-meta" style="color:var(--warn-fg);">${esc(c.note)}</div>` : ''}
+        ${c.note ? `<div class="card-meta" style="color:var(--warn);">${esc(c.note)}</div>` : ''}
         <div class="card-actions">${actionBtn}</div>
       </article>
     `;
@@ -868,14 +888,11 @@ window.openConnectorPreview = async function(id, action) {
   try {
     const prev = await api(`/api/connectors/${encodeURIComponent(id)}/preview?action=${action}&target_scope=${encodeURIComponent(activeConnScope)}${pidParam('&')}`);
     document.getElementById('dlg-prev-title').textContent =
-      action === 'connect' ? `确认写入 ${prev.name} 配置` : `确认移除 ${prev.name} 托管配置`;
+      action === 'connect' ? `写入 ${prev.name} 配置` : `移除 ${prev.name} 配置`;
     document.getElementById('dlg-prev-path').textContent = prev.config_path;
-    const pinHint = prev.target_scope === 'user' && prev.pinned_project
-      ? `（注意：这是用户级配置文件，已锁定到项目 ${prev.pinned_project}）`
-      : '';
     document.getElementById('dlg-prev-desc').textContent = action === 'connect'
-      ? `写入前将校验配置语法并生成时间戳 .bak 备份${pinHint}：`
-      : '仅移除账本登记且未被改动过的 RelayMemo 配置项：';
+      ? '写入前会自动校验语法并生成时间戳 .bak 备份，不影响其他配置。'
+      : '仅移除由 RelayMemo 写入的条目，不删除任何项目数据。';
     document.getElementById('dlg-prev-snippet').textContent = prev.snippet;
     const btn = document.getElementById('btn-confirm-preview');
     btn.className = action === 'connect' ? 'btn primary' : 'btn danger';
@@ -891,7 +908,7 @@ window.openConnectorPreview = async function(id, action) {
           }),
         });
         document.getElementById('dlg-preview').close();
-        toast(action === 'connect' ? `已写入 ${res.name} 配置` : `已移除 ${res.name} 托管配置`);
+        toast(action === 'connect' ? `已写入 ${res.name}` : `已移除 ${res.name}`);
         await loadConnectors();
       } catch (err) {
         toast(err.message);
@@ -905,7 +922,7 @@ window.openConnectorPreview = async function(id, action) {
 
 document.getElementById('btn-rescan').addEventListener('click', async () => {
   await loadConnectors();
-  toast('已刷新客户端配置状态');
+  toast('已刷新');
 });
 
 function renderManualSnippets(ov) {
@@ -914,15 +931,15 @@ function renderManualSnippets(ov) {
   document.getElementById('manual-snippets').innerHTML = `
     <div class="card">
       <div class="card-head">
-        <h4 class="card-title">TOML（锁定当前项目）</h4>
-        <button class="btn sm" onclick='copyText(${JSON.stringify(codexCfg)}, "已复制 TOML 配置")'>复制</button>
+        <h4 class="card-title">TOML (Codex)</h4>
+        <button class="btn sm" onclick='copyText(${JSON.stringify(codexCfg)}, "已复制")'>复制</button>
       </div>
       <pre class="code">${esc(codexCfg)}</pre>
     </div>
     <div class="card">
       <div class="card-head">
-        <h4 class="card-title">JSON（锁定当前项目）</h4>
-        <button class="btn sm" onclick='copyText(${JSON.stringify(jsonCfg)}, "已复制 JSON 配置")'>复制</button>
+        <h4 class="card-title">JSON (Claude / Cursor)</h4>
+        <button class="btn sm" onclick='copyText(${JSON.stringify(jsonCfg)}, "已复制")'>复制</button>
       </div>
       <pre class="code">${esc(jsonCfg)}</pre>
     </div>
@@ -951,9 +968,7 @@ async function loadMemories() {
   const wrap = document.getElementById('mem-list');
   const pager = document.getElementById('mem-pager');
   if (!currentMemories.length) {
-    wrap.innerHTML = activeMode === 'global'
-      ? `<div class="empty" style="grid-column:1/-1;">暂无跨项目公用记忆。点击右上角「+ 新增记忆」记录你的个人开发习惯或通用约定。</div>`
-      : renderQuickGuide('本项目还没有记忆');
+    wrap.innerHTML = `<div class="empty" style="grid-column:1/-1;">暂无记忆记录。</div>`;
     pager.classList.add('hidden');
     return;
   }
@@ -961,27 +976,27 @@ async function loadMemories() {
     <article class="card">
       <div class="card-head">
         <h3 class="card-title">${esc(item.title)}</h3>
-        <div style="display:flex;gap:5px;flex-shrink:0;">
-          <span class="pill ${item.scope === 'global' ? 'global' : ''}">${item.scope === 'global' ? '公用' : '项目'}</span>
-          <span class="pill ${item.stale ? 'warn' : ''}">${esc(CAT_LABELS[item.category] || item.category)}</span>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          ${item.scope === 'global' ? '<span class="badge">全局</span>' : ''}
+          <span class="badge ${item.stale ? 'warn' : ''}">${esc(CAT_LABELS[item.category] || item.category)}</span>
         </div>
       </div>
       <div class="card-meta">
-        <span><code>${esc(item.key)}</code></span>
-        <span>来源：${esc(item.source_agent)}</span>
-        <span>${esc(item.updated_at.replace('T',' ').replace('+00:00',' UTC'))}</span>
-        ${item.stale ? '<span class="pill warn">关联文件已变化</span>' : ''}
+        <code>${esc(item.key)}</code>
+        <span>${esc(item.source_agent)}</span>
+        <span>${esc(fmtTime(item.updated_at))}</span>
+        ${item.stale ? '<span class="badge warn">关联文件已变</span>' : ''}
       </div>
       <p class="card-content">${esc(item.content)}</p>
       ${(item.tags.length || item.refs.length) ? `
         <div class="card-meta">
-          ${item.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}
-          ${item.refs.map(r => `<span class="ref-item ${item.stale_refs[r] ? 'stale' : ''}">${esc(r)}${item.stale_refs[r] ? ' (' + esc(item.stale_refs[r]) + ')' : ''}</span>`).join('')}
+          ${item.tags.map(t => `<span class="badge">#${esc(t)}</span>`).join('')}
+          ${item.refs.map(r => `<span class="ref-item ${item.stale_refs[r] ? 'stale' : ''}">${esc(r)}</span>`).join('')}
         </div>
       ` : ''}
       <div class="card-actions">
-        <button class="btn sm" onclick="editMemory('${esc(item.key)}', '${esc(item.scope)}')">编辑</button>
-        <button class="btn sm danger" onclick="deleteMemory('${esc(item.key)}', '${esc(item.scope)}')">删除</button>
+        <button class="btn ghost sm" onclick="editMemory('${esc(item.key)}', '${esc(item.scope)}')">编辑</button>
+        <button class="btn ghost sm" style="color:var(--err);" onclick="deleteMemory('${esc(item.key)}', '${esc(item.scope)}')">删除</button>
       </div>
     </article>
   `).join('');
@@ -991,7 +1006,7 @@ async function loadMemories() {
     pager.classList.remove('hidden');
     pager.innerHTML = `
       <button class="btn sm" ${activePage <= 0 ? 'disabled' : ''} onclick="goPage(${activePage - 1})">上一页</button>
-      <span>第 ${activePage + 1} / ${totalPages} 页（共 ${total} 条）</span>
+      <span>${activePage + 1} / ${totalPages}（共 ${total} 条）</span>
       <button class="btn sm" ${activePage + 1 >= totalPages ? 'disabled' : ''} onclick="goPage(${activePage + 1})">下一页</button>
     `;
   } else {
@@ -999,15 +1014,12 @@ async function loadMemories() {
   }
 }
 
-window.goPage = function(p) {
-  activePage = Math.max(0, p);
-  loadMemories();
-};
+window.goPage = function(p) { activePage = Math.max(0, p); loadMemories(); };
 
 window.editMemory = function(key, scope) {
   const item = currentMemories.find(m => m.key === key && m.scope === scope);
   if (!item) return;
-  document.getElementById('dlg-mem-title').textContent = '编辑记忆 · ' + item.key;
+  document.getElementById('dlg-mem-title').textContent = '编辑记忆';
   const scopeSel = document.getElementById('m-scope');
   scopeSel.value = item.scope;
   scopeSel.disabled = activeMode === 'global';
@@ -1023,11 +1035,11 @@ window.editMemory = function(key, scope) {
 };
 
 window.deleteMemory = async function(key, scope) {
-  if (!confirm(`确定删除${scope === 'global' ? '公用' : '项目'}记忆 "${key}" 吗？（旧内容仍归档在历史表中）`)) return;
+  if (!confirm(`确定删除记忆 "${key}"？`)) return;
   try {
     const extraPid = scope === 'global' ? '' : pidParam('&');
     await api(`/api/memories/${encodeURIComponent(key)}?scope=${encodeURIComponent(scope)}${extraPid}`, { method: 'DELETE' });
-    toast('已删除记忆 ' + key);
+    toast('已删除');
     await loadProjects(activeProjectId);
     await loadMemories();
     if (activeMode === 'project') await loadOverview();
@@ -1037,7 +1049,7 @@ window.deleteMemory = async function(key, scope) {
 };
 
 document.getElementById('btn-new-mem').addEventListener('click', () => {
-  document.getElementById('dlg-mem-title').textContent = '新增记忆';
+  document.getElementById('dlg-mem-title').textContent = '新建记忆';
   document.getElementById('form-mem').reset();
   document.getElementById('m-agent').value = 'user';
   const scopeSel = document.getElementById('m-scope');
@@ -1068,7 +1080,7 @@ document.getElementById('form-mem').addEventListener('submit', async (e) => {
       }),
     });
     document.getElementById('dlg-mem').close();
-    toast(scope === 'global' ? '已保存公用记忆' : '已保存当前项目记忆');
+    toast('已保存');
     await loadProjects(activeProjectId);
     await loadMemories();
     if (activeMode === 'project') await loadOverview();
@@ -1082,8 +1094,8 @@ async function loadTasks() {
   const data = await api('/api/tasks' + pidParam('?'));
   const wrap = document.getElementById('task-list');
   if (!data.items.length) {
-    wrap.innerHTML = `<div class="empty" style="border:none;">暂无任务交接。<br/>平时由 AI 自动写入，也可点右上角「+ 保存新交接」手动建一条。</div>`;
-    document.getElementById('task-detail').innerHTML = renderQuickGuide('本项目还没有任务交接');
+    wrap.innerHTML = `<div class="empty" style="border:none;">暂无交接记录</div>`;
+    document.getElementById('task-detail').innerHTML = `<div class="empty" style="border:none;">可以从上方「最近会话」直接保存，或点击「+ 新建交接」。</div>`;
     return;
   }
   if (!activeTask || !data.items.some(t => t.task === activeTask)) {
@@ -1091,7 +1103,7 @@ async function loadTasks() {
   }
   wrap.innerHTML = data.items.map(t => `
     <div class="task-item ${t.task === activeTask ? 'active' : ''}" onclick="selectTask('${esc(t.task)}')">
-      <div class="task-name">${esc(t.task)} <span style="font-weight:400;color:var(--muted);font-size:12px;">r${t.revision}</span></div>
+      <div class="task-name">${esc(t.task)} <span style="font-weight:400;color:var(--muted);font-size:11.5px;">r${t.revision}</span></div>
       <div class="task-sub">${esc(t.summary)}</div>
     </div>
   `).join('');
@@ -1106,24 +1118,24 @@ window.selectTask = async function(task) {
   const detail = await api('/api/tasks/' + encodeURIComponent(task) + pidParam('?'));
   const ctx = detail.context;
   const receipts = ctx.receipts || [];
-  const stateMap = { passed: ['通过', 'ok'], failed: ['失败', 'err'], stale: ['过期', 'warn'], unverified: ['待核验', ''], timeout: ['超时', 'err'] };
+  const stateMap = { passed: ['通过', 'ok'], failed: ['失败', 'err'], stale: ['已过期', 'warn'], unverified: ['待核验', ''], timeout: ['超时', 'err'] };
   document.getElementById('task-detail').innerHTML = `
     <div class="card-head">
       <div>
         <h3 class="card-title">${esc(ctx.task)} · r${ctx.revision}</h3>
-        <div class="card-meta" style="margin-top:4px;">保存于 ${esc(ctx.saved_at)} · 历史版本数：${detail.history.length}</div>
+        <div class="card-meta" style="margin-top:2px;">${esc(fmtTime(ctx.saved_at))} · 共 ${detail.history.length} 个版本</div>
       </div>
       <button class="btn primary sm" id="btn-copy-card">复制接力卡</button>
     </div>
     <div class="card-meta">
       ${receipts.length ? receipts.map(r => {
         const [label, cls] = stateMap[r.state] || [r.state, ''];
-        return `<span class="pill ${cls}">${esc(r.label)}：${label} (${r.duration_ms}ms)</span>`;
-      }).join('') : '<span class="pill">尚无 verify 实测凭据</span>'}
+        return `<span class="badge ${cls}">${esc(r.label)} · ${label} (${r.duration_ms}ms)</span>`;
+      }).join('') : '<span class="badge">暂无检查凭据</span>'}
     </div>
     <pre class="code">${esc(detail.card)}</pre>
   `;
-  document.getElementById('btn-copy-card').onclick = () => copyText(detail.card, '接力卡已复制，粘贴给目标 Agent 即可');
+  document.getElementById('btn-copy-card').onclick = () => copyText(detail.card, '已复制接力卡');
 };
 
 document.getElementById('btn-new-task').addEventListener('click', () => {
@@ -1157,71 +1169,6 @@ document.getElementById('form-task').addEventListener('submit', async (e) => {
   } catch (err) {
     toast(err.message);
   }
-});
-
-async function loadSessions() {
-  if (!activeProjectId) return;
-  const box = document.getElementById('recent-sessions-box');
-  const wrap = document.getElementById('recent-sessions-list');
-  try {
-    const data = await api('/api/sessions' + pidParam('?'));
-    currentSessions = data.items || [];
-  } catch {
-    currentSessions = [];
-  }
-  if (!currentSessions.length) {
-    box.classList.add('hidden');
-    return;
-  }
-  box.classList.remove('hidden');
-  wrap.innerHTML = currentSessions.map(s => `
-    <div class="sess-row">
-      <div class="sess-info">
-        <div class="sess-title" title="${esc(s.title)}">${esc(s.title)}</div>
-        <div class="sess-meta">
-          <span class="pill ${s.source === 'codex' ? 'ok' : 'global'}">${esc(s.source_label)}</span>
-          <span>${esc(s.updated_at.replace('T', ' ').replace('+00:00', ' UTC'))}</span>
-          <span>${s.turn_count} 轮对话</span>
-          ${s.last_reply ? '' : '<span class="pill warn">未收到回复（可能中断/限流）</span>'}
-        </div>
-      </div>
-      <div class="sess-acts">
-        <button class="btn sm primary" onclick="grabSessionCard('${esc(s.source)}', '${esc(s.session_id)}')">1 秒复制接力卡</button>
-        <button class="btn sm" onclick="convertSessionToTask('${esc(s.source)}', '${esc(s.session_id)}')">存为正式任务</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-window.grabSessionCard = async function(source, sid) {
-  try {
-    const data = await api(`/api/sessions/${encodeURIComponent(source)}/${encodeURIComponent(sid)}/handoff${pidParam('?')}`);
-    await copyText(data.card, '已复制会话接力卡，直接粘贴给另一个 AI 即可接着干');
-  } catch (err) {
-    toast(err.message);
-  }
-};
-
-window.convertSessionToTask = async function(source, sid) {
-  try {
-    const data = await api(`/api/sessions/${encodeURIComponent(source)}/${encodeURIComponent(sid)}/handoff${pidParam('?')}`);
-    const d = data.draft;
-    document.getElementById('form-task').reset();
-    document.getElementById('t-task').value = d.task || '';
-    document.getElementById('t-goal').value = d.goal || '';
-    document.getElementById('t-summary').value = d.summary || '';
-    document.getElementById('t-next').value = (d.next || []).join('\n');
-    document.getElementById('t-refs').value = (d.refs || []).join(', ');
-    document.getElementById('t-notes').value = d.notes || '';
-    document.getElementById('dlg-task').showModal();
-  } catch (err) {
-    toast(err.message);
-  }
-};
-
-document.getElementById('btn-refresh-sessions').addEventListener('click', async () => {
-  await loadSessions();
-  toast('已刷新本机最近会话');
 });
 
 async function refreshActiveWorkspace() {
