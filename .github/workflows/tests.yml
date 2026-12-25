@@ -2,10 +2,14 @@ name: Tests
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 env:
   PYTHONUTF8: "1"
 jobs:
   tests:
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
