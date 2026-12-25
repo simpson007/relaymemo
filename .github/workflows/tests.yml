@@ -2,6 +2,8 @@ name: Tests
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  PYTHONUTF8: "1"
 jobs:
   tests:
     strategy:
@@ -24,6 +26,6 @@ jobs:
           python -c "import glob, tarfile; p = glob.glob('dist/*.tar.gz')[0]; names = tarfile.open(p).getnames(); req = ('CHANGELOG.md', 'README.en.md', 'examples/demo.py'); missing = [r for r in req if not any(n.endswith(r) for n in names)]; assert not missing, f'Missing in sdist: {missing}'"
       - name: Install built wheel and run tests + demo
         run: |
-          python -m pip install --force-reinstall dist/*.whl
+          python -c "import glob, subprocess, sys; whls = glob.glob('dist/*.whl'); assert whls, 'No wheel built'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--force-reinstall', *whls])"
           python -m unittest discover -s tests -v
           python examples/demo.py
