@@ -101,7 +101,7 @@ relaymemo connect status
 relaymemo connect add claude,codex,cursor
 relaymemo connect remove claude,codex,cursor
 
-# Launch local console bound to 127.0.0.1 with runtime session auth
+# Launch multi-project local workbench from any directory (127.0.0.1 + runtime session auth)
 relaymemo ui
 ```
 

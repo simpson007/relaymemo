@@ -198,7 +198,7 @@ def parser() -> argparse.ArgumentParser:
     mp = sub.add_parser("mcp", help="启动 stdio MCP Server（仅暴露记忆与交接工具，不执行本地命令）")
     mp.add_argument("--read-global-memory", action="store_true", help="允许通过 MCP 读取跨项目公用记忆")
     mp.add_argument("--allow-global-memory", action="store_true", help="允许通过 MCP 读写跨项目公用记忆")
-    u = sub.add_parser("ui", help="启动本地可视化控制台（仅监听 127.0.0.1，零依赖）")
+    u = sub.add_parser("ui", help="启动本地多项目工作台（任意目录可启动，支持选择本地目录切换项目）")
     u.add_argument("--port", type=int, default=8765, help="监听端口，默认 8765")
     u.add_argument("--no-browser", action="store_true", help="不自动打开浏览器")
     return p
@@ -285,8 +285,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{verb} {res['name']} ({res['config_path']})")
             return 0
         if args.action == "ui":
-            root, in_git = locate(project_arg)
-            return web_ui.serve(root, in_git, port=args.port, open_browser=not args.no_browser)
+            ui_root: Path | None = None
+            ui_git = False
+            if args.project is not None:
+                ui_root, ui_git = locate(args.project)
+            else:
+                try:
+                    cand_root, cand_git = locate(".")
+                    home_resolved = Path.home().resolve()
+                    if cand_root != home_resolved and cand_root != cand_root.parent:
+                        ui_root, ui_git = cand_root, cand_git
+                except RelayError:
+                    ui_root, ui_git = None, False
+            return web_ui.serve(ui_root, ui_git, port=args.port, open_browser=not args.no_browser)
         if args.action == "skills":
             base = Path.home().resolve() if args.global_scope else locate(project_arg)[0]
             names = skills.targets(args.agents)

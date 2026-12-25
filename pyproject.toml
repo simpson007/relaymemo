@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "relaymemo"
-version = "0.6.0"
+version = "0.7.0"
 description = "Local, zero-dependency shared memory, evidence-aware handoffs, MCP server & web UI for coding agents"
 readme = "README.md"
 license = {file = "LICENSE"}
