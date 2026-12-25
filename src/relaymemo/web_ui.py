@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from . import __version__, adapters, connector, memory, registry, skills
+from . import __version__, adapters, connector, memory, registry, sessions, skills
 from .core import DIR, RelayError, db, latest_tasks, require_slug, save_note, snapshot
 from .intake import validate_handoff
 
@@ -171,6 +171,14 @@ HTML_TEMPLATE = r"""<!doctype html>
   .guide-step { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
   .guide-step-num { font-size: 12px; font-weight: 700; color: var(--accent-text); }
   .guide-quote { font-size: 12px; color: #374151; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px; line-height: 1.45; }
+  .sess-box { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; }
+  .sess-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .sess-list { display: flex; flex-direction: column; gap: 8px; }
+  .sess-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; flex-wrap: wrap; }
+  .sess-info { min-width: 0; flex: 1 1 260px; }
+  .sess-title { font-size: 13px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sess-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+  .sess-acts { display: flex; gap: 6px; flex-shrink: 0; }
   .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: auto; padding-top: 8px; border-top: 1px solid #f3f4f6; }
   .tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-text); }
   .ref-item { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 2px 6px; border-radius: 5px; background: #f3f4f6; }
@@ -274,6 +282,16 @@ HTML_TEMPLATE = r"""<!doctype html>
 
     <!-- TAB 1: HANDOFFS -->
     <section id="tab-handoffs" class="hidden">
+      <div id="recent-sessions-box" class="sess-box hidden">
+        <div class="sess-head">
+          <div>
+            <strong style="font-size:14px;">最近本地会话（无需提前保存 · 1 秒接力）</strong>
+            <span style="font-size:12px;color:var(--muted);margin-left:8px;">自动识别当前项目的 Codex / Claude Code 本地会话，限流或换工具时直接捞取现场</span>
+          </div>
+          <button class="btn sm" id="btn-refresh-sessions">刷新会话</button>
+        </div>
+        <div id="recent-sessions-list" class="sess-list"></div>
+      </div>
       <div class="toolbar">
         <div class="toolbar-left">
           <span style="font-size:13px;color:var(--muted);">当前项目接力记录保存在 <code>.relaymemo/state.sqlite3</code>（不拷贝代码）</span>
@@ -498,6 +516,7 @@ let activePage = 0;
 let activeTask = '';
 let currentMemories = [];
 let currentConnectors = [];
+let currentSessions = [];
 let memAbort = null;
 let searchTimer = null;
 
@@ -1140,9 +1159,74 @@ document.getElementById('form-task').addEventListener('submit', async (e) => {
   }
 });
 
+async function loadSessions() {
+  if (!activeProjectId) return;
+  const box = document.getElementById('recent-sessions-box');
+  const wrap = document.getElementById('recent-sessions-list');
+  try {
+    const data = await api('/api/sessions' + pidParam('?'));
+    currentSessions = data.items || [];
+  } catch {
+    currentSessions = [];
+  }
+  if (!currentSessions.length) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  wrap.innerHTML = currentSessions.map(s => `
+    <div class="sess-row">
+      <div class="sess-info">
+        <div class="sess-title" title="${esc(s.title)}">${esc(s.title)}</div>
+        <div class="sess-meta">
+          <span class="pill ${s.source === 'codex' ? 'ok' : 'global'}">${esc(s.source_label)}</span>
+          <span>${esc(s.updated_at.replace('T', ' ').replace('+00:00', ' UTC'))}</span>
+          <span>${s.turn_count} 轮对话</span>
+          ${s.last_reply ? '' : '<span class="pill warn">未收到回复（可能中断/限流）</span>'}
+        </div>
+      </div>
+      <div class="sess-acts">
+        <button class="btn sm primary" onclick="grabSessionCard('${esc(s.source)}', '${esc(s.session_id)}')">1 秒复制接力卡</button>
+        <button class="btn sm" onclick="convertSessionToTask('${esc(s.source)}', '${esc(s.session_id)}')">存为正式任务</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.grabSessionCard = async function(source, sid) {
+  try {
+    const data = await api(`/api/sessions/${encodeURIComponent(source)}/${encodeURIComponent(sid)}/handoff${pidParam('?')}`);
+    await copyText(data.card, '已复制会话接力卡，直接粘贴给另一个 AI 即可接着干');
+  } catch (err) {
+    toast(err.message);
+  }
+};
+
+window.convertSessionToTask = async function(source, sid) {
+  try {
+    const data = await api(`/api/sessions/${encodeURIComponent(source)}/${encodeURIComponent(sid)}/handoff${pidParam('?')}`);
+    const d = data.draft;
+    document.getElementById('form-task').reset();
+    document.getElementById('t-task').value = d.task || '';
+    document.getElementById('t-goal').value = d.goal || '';
+    document.getElementById('t-summary').value = d.summary || '';
+    document.getElementById('t-next').value = (d.next || []).join('\n');
+    document.getElementById('t-refs').value = (d.refs || []).join(', ');
+    document.getElementById('t-notes').value = d.notes || '';
+    document.getElementById('dlg-task').showModal();
+  } catch (err) {
+    toast(err.message);
+  }
+};
+
+document.getElementById('btn-refresh-sessions').addEventListener('click', async () => {
+  await loadSessions();
+  toast('已刷新本机最近会话');
+});
+
 async function refreshActiveWorkspace() {
   if (activeMode !== 'project' || !activeProjectId) return;
-  await Promise.all([loadOverview(), loadConnectors()]);
+  await Promise.all([loadOverview(), loadConnectors(), loadSessions()]);
   await Promise.all([loadTasks(), loadMemories()]);
 }
 
@@ -1415,6 +1499,30 @@ def make_handler(
                     _json_response(self, HTTPStatus.OK, {"items": hist})
                     return
 
+                if path == "/api/sessions":
+                    root, _ = _resolve_target(pid)
+                    src = (qs.get("source") or [""])[0] or None
+                    limit = int((qs.get("limit") or ["8"])[0])
+                    items = sessions.list_project_sessions(root, home=home, source=src, limit=limit)
+                    _json_response(self, HTTPStatus.OK, {"items": items})
+                    return
+
+                if path.startswith("/api/sessions/") and path.endswith("/handoff"):
+                    root, in_git = _resolve_target(pid)
+                    middle = path[len("/api/sessions/") : -len("/handoff")].strip("/")
+                    parts = middle.split("/", 1)
+                    if len(parts) != 2:
+                        _json_response(self, HTTPStatus.NOT_FOUND, {"error": "Not found"})
+                        return
+                    src, sid = urllib.parse.unquote(parts[0]), urllib.parse.unquote(parts[1])
+                    candidates = sessions.list_project_sessions(root, home=home, source=src, limit=30)
+                    matched = next((c for c in candidates if c["session_id"] == sid), None)
+                    if matched is None:
+                        _json_response(self, HTTPStatus.NOT_FOUND, {"error": "未找到对应的本机会话记录。"})
+                        return
+                    _json_response(self, HTTPStatus.OK, sessions.build_session_handoff(root, in_git, matched))
+                    return
+
                 if path == "/api/tasks":
                     root, _ = _resolve_target(pid)
                     if not (root / DIR / "state.sqlite3").is_file():
@@ -1495,6 +1603,30 @@ def make_handler(
                         home=home,
                     )
                     _json_response(self, HTTPStatus.OK, item)
+                    return
+
+                if path == "/api/sessions":
+                    root, _ = _resolve_target(pid)
+                    src = (qs.get("source") or [""])[0] or None
+                    limit = int((qs.get("limit") or ["8"])[0])
+                    items = sessions.list_project_sessions(root, home=home, source=src, limit=limit)
+                    _json_response(self, HTTPStatus.OK, {"items": items})
+                    return
+
+                if path.startswith("/api/sessions/") and path.endswith("/handoff"):
+                    root, in_git = _resolve_target(pid)
+                    middle = path[len("/api/sessions/") : -len("/handoff")].strip("/")
+                    parts = middle.split("/", 1)
+                    if len(parts) != 2:
+                        _json_response(self, HTTPStatus.NOT_FOUND, {"error": "Not found"})
+                        return
+                    src, sid = urllib.parse.unquote(parts[0]), urllib.parse.unquote(parts[1])
+                    candidates = sessions.list_project_sessions(root, home=home, source=src, limit=30)
+                    matched = next((c for c in candidates if c["session_id"] == sid), None)
+                    if matched is None:
+                        _json_response(self, HTTPStatus.NOT_FOUND, {"error": "未找到对应的本机会话记录。"})
+                        return
+                    _json_response(self, HTTPStatus.OK, sessions.build_session_handoff(root, in_git, matched))
                     return
 
                 if path == "/api/tasks":

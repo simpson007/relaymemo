@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import __version__, adapters, connector, mcp_server, memory, quick, skills, web_ui
+from . import __version__, adapters, connector, mcp_server, memory, quick, sessions, skills, web_ui
 from .core import (DIR, RelayError, checked_text, db, delta, encode, latest_tasks, locate, note,
                    receipt_status, receipts, require_slug, save_note, snapshot, stamp)
 from .intake import save_data
@@ -201,6 +201,15 @@ def parser() -> argparse.ArgumentParser:
     u = sub.add_parser("ui", help="启动本地多项目工作台（任意目录可启动，支持选择本地目录切换项目）")
     u.add_argument("--port", type=int, default=8765, help="监听端口，默认 8765")
     u.add_argument("--no-browser", action="store_true", help="不自动打开浏览器")
+    ss = sub.add_parser("sessions", help="只读列出当前项目最近的 Codex / Claude Code 本地会话")
+    ss.add_argument("--source", choices=("codex", "claude"), help="仅查看指定客户端")
+    ss.add_argument("--limit", type=int, default=8, help="最多显示条数，默认 8")
+    ss.add_argument("--json", action="store_true")
+    gb = sub.add_parser("grab", help="无需提前保存，直接从当前项目最近一次本地会话生成接力卡")
+    gb.add_argument("--source", choices=("codex", "claude"), help="指定来源客户端（默认取最新一条）")
+    gfmt = gb.add_mutually_exclusive_group()
+    gfmt.add_argument("--copy", action="store_true", help="直接复制接力卡到剪贴板")
+    gfmt.add_argument("--json", action="store_true", help="输出结构化会话接力数据")
     return p
 
 
@@ -422,6 +431,27 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"已删除{'公用' if scope == 'global' else '项目'}记忆 {args.key}。")
             else:
                 print(f"未找到记忆 {args.key}。")
+        elif action == "sessions":
+            items = sessions.list_project_sessions(root, source=args.source, limit=args.limit)
+            if args.json:
+                print(json.dumps(items, ensure_ascii=False, indent=2))
+            elif not items:
+                print(f"项目 {root.name} 暂无可识别的本地 Codex / Claude Code 会话。")
+            else:
+                for it in items:
+                    print(f"[{it['source_label']}] {it['updated_at']}  {it['session_id'][:12]}  {it['title']}")
+        elif action == "grab":
+            items = sessions.list_project_sessions(root, source=args.source, limit=1)
+            if not items:
+                raise RelayError(f"项目 {root.name} 未找到最近的 Codex / Claude Code 本地会话。")
+            handoff = sessions.build_session_handoff(root, in_git, items[0])
+            if args.json:
+                print(json.dumps(handoff, ensure_ascii=False, indent=2))
+            elif args.copy:
+                copy_to_clipboard(handoff["card"])
+                print(f"已从 {items[0]['source_label']} 最近会话生成并复制接力卡；直接粘贴给目标 Agent 即可。")
+            else:
+                print(handoff["card"], end="")
     except (RelayError, sqlite3.Error, OSError, ValueError) as exc:
         print(f"relaymemo: {exc}", file=sys.stderr)
         return 2

@@ -101,6 +101,10 @@ relaymemo connect status
 relaymemo connect add claude,codex,cursor
 relaymemo connect remove claude,codex,cursor
 
+# Grab a handoff card directly from the latest local Codex/Claude Code session (no prior save needed):
+relaymemo sessions
+relaymemo grab --copy
+
 # Launch multi-project local workbench from any directory (127.0.0.1 + runtime session auth)
 relaymemo ui
 ```

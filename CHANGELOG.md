@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- **免手动保存 · 本地会话 1 秒接力**：新增只读会话提取器（`src/relaymemo/sessions.py`），按当前项目 `cwd` 精确识别本机最新的 Codex 与 Claude Code 本地会话日志（不串项目、不上传、自动脱敏常见密钥/Token），结合实时 `git status` 改动文件一键生成紧凑接力卡。
+- **工作台与 CLI 全面接入**：`relaymemo ui` 首页直接展示该项目最近本地会话，支持「1 秒复制接力卡」与「存为正式任务」；CLI 新增 `relaymemo sessions` 与 `relaymemo grab [--copy]`，在遇到限流、崩溃或临时换工具时无需提前保存即可无缝接力。
+
 ## 0.7.0
 
 - **全局多项目工作台（Workspace Hub）**：`relaymemo ui` 升级为左侧项目栏 + 右侧工作区的 App 形态，在任意目录（包括主目录 `~`）均可直接启动，无需反复 `cd` 切换终端。

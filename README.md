@@ -84,6 +84,8 @@ Agent 或脚本可以用 `relaymemo save stream-fix --from -` 从标准输入传
 
 | 我想做什么 | 命令 |
 |---|---|
+| 免保存，从本机最新 Codex/Claude 会话 1 秒捞接力卡 | `relaymemo grab --copy`（先用 `relaymemo sessions` 查看列表） |
+| 启动多项目可视化工作台（任意目录可用） | `relaymemo ui` |
 | 列出任务，避免接错 | `relaymemo list` |
 | 找最近一次保存的任务 | `relaymemo resume` |
 | 翻旧交接 | `relaymemo history stream-fix`，随后 `relaymemo show stream-fix 1`（用实际版本号） |
