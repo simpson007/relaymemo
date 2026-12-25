@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" aria-label="RelayMemo cross-agent handoff and stale receipt detection demo">
+  <style>
+    .bg { fill: #0d1117; rx: 12px; ry: 12px; stroke: #30363d; stroke-width: 1.5; }
+    .topbar { fill: #161b22; }
+    .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #8b949e; font-weight: 500; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; }
+    .dim { fill: #6e7681; }
+    .prompt { fill: #58a6ff; font-weight: 700; }
+    .cmd { fill: #e6edf3; }
+    .tag-claude { fill: #d2a8ff; font-weight: 600; }
+    .tag-codex { fill: #79c0ff; font-weight: 600; }
+    .ok { fill: #3fb950; font-weight: 600; }
+    .warn { fill: #d29922; font-weight: 700; }
+    .text { fill: #c9d1d9; }
+    .box-ok { fill: #12261e; stroke: #238636; stroke-width: 1; rx: 6px; }
+    .box-warn { fill: #2b2111; stroke: #9e6a03; stroke-width: 1; rx: 6px; }
+
+    .s1 { opacity: 0; animation: fade1 18s infinite; }
+    .s2 { opacity: 0; animation: fade2 18s infinite; }
+    .s3 { opacity: 0; animation: fade3 18s infinite; }
+    .s4 { opacity: 0; animation: fade4 18s infinite; }
+    .s5 { opacity: 0; animation: fade5 18s infinite; }
+    .s6 { opacity: 0; animation: fade6 18s infinite; }
+
+    @keyframes fade1 { 0%, 2% { opacity: 0; } 5%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    @keyframes fade2 { 0%, 14% { opacity: 0; } 18%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    @keyframes fade3 { 0%, 28% { opacity: 0; } 32%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    @keyframes fade4 { 0%, 42% { opacity: 0; } 46%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    @keyframes fade5 { 0%, 58% { opacity: 0; } 62%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    @keyframes fade6 { 0%, 70% { opacity: 0; } 74%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
+  </style>
+
+  <rect x="1" y="1" width="858" height="438" class="bg" />
+  <path d="M2 13 Q2 2 13 2 L847 2 Q858 2 858 13 L858 38 L2 38 Z" class="topbar" />
+  <line x1="2" y1="38" x2="858" y2="38" stroke="#30363d" stroke-width="1" />
+
+  <circle cx="22" cy="20" r="6" fill="#ff5f56" />
+  <circle cx="42" cy="20" r="6" fill="#ffbd2e" />
+  <circle cx="62" cy="20" r="6" fill="#27c93f" />
+  <text x="430" y="24" text-anchor="middle" class="title">relaymemo — Claude Code → Codex 跨智能体接力与防过期凭据演示</text>
+
+  <!-- Step 1: Claude Code saves handoff & runs verify -->
+  <g class="s1">
+    <text x="26" y="68" class="mono tag-claude">[1/3 在 Claude Code 中保存任务进展与真实测试凭据]</text>
+    <text x="26" y="92" class="mono"><tspan class="prompt">$</tspan> <tspan class="cmd">relaymemo save ledger-fix --summary "完成 PG 原子条件更新防超扣" --next "补超时对账单测" --ref src/ledger.py</tspan></text>
+    <text x="26" y="114" class="mono"><tspan class="prompt">$</tspan> <tspan class="cmd">relaymemo verify ledger-fix --label pytest -- pytest -q</tspan></text>
+  </g>
+
+  <g class="s2">
+    <text x="26" y="138" class="mono ok">✓ Saved revision #3  ·  Receipt [pytest] PASSED (exit 0 · HEAD 6f56cb8 · worktree SHA-256 locked)</text>
+  </g>
+
+  <!-- Step 2: Switch to Codex and resume -->
+  <g class="s3">
+    <text x="26" y="176" class="mono tag-codex">[2/3 限流或切换客户端 → 在 Codex / Cursor 中一键恢复现场]</text>
+    <text x="26" y="200" class="mono"><tspan class="prompt">$</tspan> <tspan class="cmd">relaymemo resume ledger-fix</tspan></text>
+  </g>
+
+  <g class="s4">
+    <rect x="26" y="212" width="808" height="72" class="box-ok" />
+    <text x="40" y="235" class="mono text">任务: ledger-fix (v3)   已完成: 完成 PG 原子条件更新防超扣   下一步: 补超时对账单测</text>
+    <text x="40" y="258" class="mono"><tspan class="ok">凭据: [PASSED · 有效] pytest</tspan> <tspan class="dim">— 工作区与 src/ledger.py 指纹未变，可直接在此基础上继续开发</tspan></text>
+  </g>
+
+  <!-- Step 3: Modify 1 byte of code -> receipt automatically turns STALE -->
+  <g class="s5">
+    <text x="26" y="318" class="mono tag-codex">[3/3 修改任意代码后再次恢复 → 旧测试凭据自动失效，拒绝误导后续 Agent]</text>
+    <text x="26" y="342" class="mono"><tspan class="prompt">$</tspan> <tspan class="cmd">echo "# adjust timeout" &gt;&gt; src/ledger.py  &amp;&amp;  relaymemo resume ledger-fix</tspan></text>
+  </g>
+
+  <g class="s6">
+    <rect x="26" y="354" width="808" height="62" class="box-warn" />
+    <text x="40" y="378" class="mono warn">凭据: [STALE · 已过期] pytest — 检测到 src/ledger.py 发生变更（SHA-256 不一致）</text>
+    <text x="40" y="400" class="mono text">提示: 上次“测试通过”已失效，接手 Agent 必须重新运行验证，禁止沿用陈旧结论。</text>
+  </g>
+</svg>

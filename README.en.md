@@ -1,10 +1,19 @@
-# RelayMemo
+# RelayMemo — Project Memory & Task Handoff Across Coding Agents
 
 English | [简体中文](README.md)
 
-Local, evidence-aware project handoffs between coding agents (Claude Code, Codex, Cursor, Windsurf, Antigravity, etc.).
+[![Tests](https://github.com/simpson007/relaymemo/actions/workflows/tests.yml/badge.svg)](https://github.com/simpson007/relaymemo/actions/workflows/tests.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-2563eb)
+![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20(stdlib%20%2B%20SQLite)-16a34a)
+![MCP & Skills](https://img.shields.io/badge/MCP%20%26%20Skills-Claude%20Code%20%7C%20Codex%20%7C%20Cursor-0f172a)
 
-Hand off **what is done, what is next, and what checks actually passed** inside the same Git workspace. Zero third-party dependencies, no chat history scraping, no API keys, no cloud sync.
+Local, evidence-aware project memory and task handoffs across coding agents (Claude Code, Codex, Cursor, Windsurf, Antigravity, and 12+ clients).
+
+Hand off **what is done, what is next, and what checks actually passed** inside the same Git workspace. Pure Python standard library + SQLite — zero third-party dependencies, no API keys, no cloud sync.
+
+<p align="center">
+  <img src="assets/demo.svg" width="840" alt="RelayMemo cross-agent handoff and stale receipt invalidation demo" />
+</p>
 
 > "Tests passed" is not a claim made by an LLM. RelayMemo only marks a check as **passed** when a local command was explicitly run via `relaymemo verify` and the workspace fingerprint still matches on resume. If code changed, it becomes **stale**; if scanning was limited or the check modified the workspace, it becomes **unverified**.
 

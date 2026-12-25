@@ -1,10 +1,26 @@
-# RelayMemo · 跨 AI 项目接力
+# RelayMemo｜跨 AI 编程助手的项目记忆与任务接力工具
 
 [English](README.en.md) | 简体中文
 
-同一个 Git 工作区，从 Claude Code 切到 Codex、Cursor 或其他 Agent 时，把**进展、下一步和实际检查结果**一起交出去。零第三方依赖，不索引聊天记录，不需要 API Key 或云端服务。
+[![Tests](https://github.com/simpson007/relaymemo/actions/workflows/tests.yml/badge.svg)](https://github.com/simpson007/relaymemo/actions/workflows/tests.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-2563eb)
+![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20(stdlib%20%2B%20SQLite)-16a34a)
+![MCP & Skills](https://img.shields.io/badge/MCP%20%26%20Skills-Claude%20Code%20%7C%20Codex%20%7C%20Cursor-0f172a)
 
-> “测试通过”不是模型的描述。RelayMemo 只有在实际运行过本地命令，且恢复时检测到的工作区仍匹配，才显示「通过」。代码变了就显示「过期」；扫描不足就显示「待核验」。
+同一个 Git 工作区，从 **Claude Code** 切到 **Codex、Cursor** 或其他编程 Agent 时，把**任务进展、架构决策、下一步和真实检查凭据**一起交接过去。纯 Python 标准库 + SQLite 实现，零第三方依赖，不需要 API Key 或云端服务。
+
+<p align="center">
+  <img src="assets/demo.svg" width="840" alt="RelayMemo 跨 Agent 任务接力与测试凭据自动过期演示" />
+</p>
+
+> **核心区别：** “测试通过”不是大模型的口头描述。RelayMemo 只有在实际运行过本地命令、且恢复时工作区与证据文件的哈希仍匹配时，才显示 **「有效」**；只要代码多改了一个字节，旧凭据立即自动变为 **「已过期 (STALE)」**，防止下一个 Agent 盲信陈旧状态。
+
+| 方案对比 | 手写 `CLAUDE.md` / 聊天粘贴 | 重型向量记忆服务 | **RelayMemo** |
+|---|---|---|---|
+| 安装与外部依赖 | 无 | 需向量库 / Embedding Key | **零第三方依赖（纯标准库 + SQLite）** |
+| 限流中断后免保存捞现场 | 不支持 | 不支持 | **`relaymemo grab` 1 秒提取脱敏接力卡** |
+| 测试结论防过期校验 | 无（代码改了仍写“已测过”） | 无 | **绑定 Git HEAD + 脏文件 SHA-256 自动失效** |
+| 接入方式 | 手动复制 | 改代码或配云端 | **CLI / 原生双 Skill / stdio MCP / 本地 Web 工作台** |
 
 ## 30 秒开始：最简单的用法
 
