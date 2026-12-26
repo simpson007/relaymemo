@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" role="img" aria-label="RelayMemo Architecture Diagram">
+  <style>
+    .frame { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; rx: 12px; }
+    .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 8px; }
+    .card-core { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.5; rx: 10px; }
+    .card-guard { fill: #f0fdf4; stroke: #22c55e; stroke-width: 1.2; rx: 8px; }
+    .h1 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+    .h2 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #1e293b; }
+    .h2-blue { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #1d4ed8; }
+    .h2-green { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #15803d; }
+    .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; fill: #475569; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #334155; }
+    .arrow { stroke: #64748b; stroke-width: 1.5; fill: none; marker-end: url(#head); }
+  </style>
+
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="858" height="318" class="frame" />
+  <text x="430" y="28" text-anchor="middle" class="h1">RelayMemo 架构设计 · 零第三方依赖（Python 标准库 + SQLite）</text>
+
+  <!-- Left Column: AI Coding Clients -->
+  <rect x="24" y="50" width="210" height="246" class="card" />
+  <text x="129" y="74" text-anchor="middle" class="h2">12+ AI 编程客户端</text>
+  <text x="129" y="92" text-anchor="middle" class="sub">同一本地仓库无缝切换</text>
+
+  <rect x="40" y="108" width="178" height="34" class="frame" />
+  <text x="129" y="129" text-anchor="middle" class="mono">Claude Code  ·  Codex</text>
+
+  <rect x="40" y="152" width="178" height="34" class="frame" />
+  <text x="129" y="173" text-anchor="middle" class="mono">Cursor  ·  Windsurf</text>
+
+  <rect x="40" y="196" width="178" height="34" class="frame" />
+  <text x="129" y="217" text-anchor="middle" class="mono">Antigravity · Gemini CLI</text>
+
+  <rect x="40" y="240" width="178" height="40" class="frame" />
+  <text x="129" y="257" text-anchor="middle" class="sub">本机历史会话只读提取</text>
+  <text x="129" y="272" text-anchor="middle" class="mono">relaymemo grab (密钥脱敏)</text>
+
+  <!-- Center Column: RelayMemo Core Interfaces -->
+  <rect x="284" y="50" width="252" height="246" class="card-core" />
+  <text x="410" y="74" text-anchor="middle" class="h2-blue">RelayMemo 接入与服务层</text>
+  <text x="410" y="92" text-anchor="middle" class="sub">显式项目边界锁定 · 禁止任意命令执行</text>
+
+  <rect x="302" y="108" width="216" height="48" class="card" />
+  <text x="410" y="127" text-anchor="middle" class="h2">stdio JSON-RPC MCP Server</text>
+  <text x="410" y="144" text-anchor="middle" class="mono">readOnlyHint 免审批并行读取</text>
+
+  <rect x="302" y="168" width="216" height="48" class="card" />
+  <text x="410" y="187" text-anchor="middle" class="h2">原生双 Skill &amp; CLI 交互菜单</text>
+  <text x="410" y="204" text-anchor="middle" class="mono">save / verify / resume / sessions</text>
+
+  <rect x="302" y="228" width="216" height="52" class="card" />
+  <text x="410" y="248" text-anchor="middle" class="h2">本地多项目 Web 工作台</text>
+  <text x="410" y="266" text-anchor="middle" class="mono">127.0.0.1 会话鉴权 · 记忆墙管理</text>
+
+  <!-- Right Column: Storage & Safety Engines -->
+  <rect x="586" y="50" width="250" height="74" class="card-guard" />
+  <text x="711" y="72" text-anchor="middle" class="h2-green">① 防过期测试凭据引擎</text>
+  <text x="711" y="90" text-anchor="middle" class="sub">退出码绑定 Git HEAD + 脏文件 SHA-256</text>
+  <text x="711" y="107" text-anchor="middle" class="mono">代码改 1 字节 → 自动标记 STALE</text>
+
+  <rect x="586" y="136" width="250" height="74" class="card" />
+  <text x="711" y="158" text-anchor="middle" class="h2">② SQLite 版本化状态与记忆库</text>
+  <text x="711" y="176" text-anchor="middle" class="sub">项目库严格隔离 + 公用库按需授权</text>
+  <text x="711" y="193" text-anchor="middle" class="mono">SQLite 分页下推 + memory_history</text>
+
+  <rect x="586" y="222" width="250" height="74" class="card" />
+  <text x="711" y="244" text-anchor="middle" class="h2">③ 客户端配置安全连接器</text>
+  <text x="711" y="262" text-anchor="middle" class="sub">手写同名项只读保护 · 绝不覆盖破坏</text>
+  <text x="711" y="279" text-anchor="middle" class="mono">托管指纹账本 + TOML 预校验 + 乐观锁</text>
+
+  <!-- Arrows -->
+  <line x1="234" y1="132" x2="282" y2="132" class="arrow" />
+  <line x1="282" y1="192" x2="234" y2="192" class="arrow" />
+  <line x1="234" y1="256" x2="282" y2="256" class="arrow" />
+
+  <line x1="536" y1="116" x2="584" y2="92" class="arrow" />
+  <line x1="536" y1="173" x2="584" y2="173" class="arrow" />
+  <line x1="536" y1="246" x2="584" y2="256" class="arrow" />
+</svg>

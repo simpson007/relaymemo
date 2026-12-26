@@ -22,6 +22,10 @@
 | 测试结论防过期校验 | 无（代码改了仍写“已测过”） | 无 | **绑定 Git HEAD + 脏文件 SHA-256 自动失效** |
 | 接入方式 | 手动复制 | 改代码或配云端 | **CLI / 原生双 Skill / stdio MCP / 本地 Web 工作台** |
 
+<p align="center">
+  <img src="assets/architecture.svg" width="840" alt="RelayMemo 架构设计图" />
+</p>
+
 ## 30 秒开始：最简单的用法
 
 如果你已经安装了 RelayMemo，直接在项目目录运行：

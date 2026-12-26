@@ -17,6 +17,10 @@ Hand off **what is done, what is next, and what checks actually passed** inside 
 
 > "Tests passed" is not a claim made by an LLM. RelayMemo only marks a check as **passed** when a local command was explicitly run via `relaymemo verify` and the workspace fingerprint still matches on resume. If code changed, it becomes **stale**; if scanning was limited or the check modified the workspace, it becomes **unverified**.
 
+<p align="center">
+  <img src="assets/architecture.svg" width="840" alt="RelayMemo Architecture Diagram" />
+</p>
+
 ## Why RelayMemo?
 
 - **Evidence-aware receipts**: Verification receipts bind to branch, HEAD, workspace digest, and selected evidence files. Stale results invalidate automatically instead of misleading the next agent.
